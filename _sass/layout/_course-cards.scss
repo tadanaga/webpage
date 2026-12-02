@@ -229,3 +229,92 @@
 .course-topic__details .course-topic__outline {
   margin-top: 0.3rem;
 }
+
+/* ==========================================================================
+   COURSE SECTION ACCORDION
+   Native details elements: only one major section open at a time.
+   ========================================================================== */
+
+.course-section {
+  margin: 1.2rem 0 1.6rem;
+  border: 1px solid var(--global-border-color);
+  border-radius: 9px;
+  background: var(--site-panel-color);
+  overflow: clip;
+  scroll-margin-top: 6rem;
+}
+
+.course-section > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.2rem;
+  list-style: none;
+  cursor: pointer;
+  background: var(--site-wash-color);
+  color: var(--site-heading-color);
+  font-weight: 750;
+}
+
+.course-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.course-section > summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--global-base-color);
+}
+
+.course-section[open] > summary::after {
+  content: "−";
+}
+
+.course-section > summary:hover {
+  background: var(--site-accent-soft);
+}
+
+.course-section > summary:focus-visible {
+  outline: 3px solid var(--site-accent-color);
+  outline-offset: -3px;
+}
+
+.course-section[open] > summary {
+  border-bottom: 1px solid var(--global-border-color);
+}
+
+.course-section__title {
+  font-size: 1.18rem;
+  line-height: 1.4;
+}
+
+.course-section__body {
+  padding: 1.2rem 1.25rem 1.55rem;
+  min-width: 0;
+}
+
+.course-section__body > :first-child {
+  margin-top: 0;
+}
+
+.course-section__body > :last-child {
+  margin-bottom: 0;
+}
+
+.course-section__body .course-unit-nav {
+  margin-bottom: 1.55rem;
+}
+
+@media (max-width: 600px) {
+  .course-section > summary {
+    padding: 0.85rem 1rem;
+  }
+
+  .course-section__body {
+    padding: 1rem 0.85rem 1.2rem;
+  }
+}

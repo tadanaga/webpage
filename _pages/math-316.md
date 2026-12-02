@@ -1,7 +1,7 @@
 ---
 layout: single
 title: "MATH 316 — Applied Ordinary Differential Equations"
-description: "Applied Ordinary Differential Equations syllabus, lecture notes, and topic schedule, including Laplace transforms and linear systems."
+description: "Applied Ordinary Differential Equations syllabus, lecture notes, and learning resources, including Laplace transforms and linear systems."
 permalink: /teaching/math-316/
 author_profile: true
 ---
@@ -14,12 +14,13 @@ This is a **semester-independent course overview**. Official meeting times, asse
 
 <nav class="course-unit-nav" aria-label="On this page">
   <a href="#syllabus">Syllabus</a>
-  <a href="#course-schedule">General schedule</a>
   <a href="#lecture-materials">Lecture materials</a>
   <a href="#interactive-tools">Interactive tools</a>
 </nav>
 
-<h2 id="syllabus">Course syllabus</h2>
+<details class="course-section" id="syllabus" name="course-sections">
+  <summary><span class="course-section__title">Course syllabus</span></summary>
+  <div class="course-section__body" markdown="1">
 
 ### 1. Course information
 
@@ -64,17 +65,19 @@ The following is a representative grading breakdown, not a promise that future o
 
 **Exams:** Timed written exams evaluate solution techniques, conceptual reasoning, and interpretation. The final exam is cumulative. Exact examination dates, permitted materials, grading rules, and any dropped scores are semester-specific.
 
-<h3 id="course-schedule">5. General course schedule</h3>
+  </div>
+</details>
 
-Topics are presented in teaching order, without tying the outline to any particular semester.
+<details class="course-section" id="lecture-materials" name="course-sections" open>
+  <summary><span class="course-section__title">Lecture materials</span></summary>
+  <div class="course-section__body" markdown="1">
 
-{% include course-general-schedule.html units=site.data.math316.units %}
-
-<h2 id="lecture-materials">Lecture materials</h2>
-
-Lecture notes are arranged sequentially by chapter. Each chapter has an illustration, and available lecture notes link to PDFs.
+Lecture notes are arranged sequentially by chapter. Available materials link directly to PDFs.
 
 {% include course-lecture-materials.html units=site.data.math316.units link_label="View notes" %}
+
+  </div>
+</details>
 
 <h2 id="interactive-tools">Interactive tools</h2>
 
@@ -85,3 +88,5 @@ Lecture notes are arranged sequentially by chapter. Each chapter has an illustra
 [**Pendulum Simulator**]({{ "/tools/pendulum/" | relative_url }}) — Animate a pendulum alongside its phase-plane trajectory and angle-versus-time plot. Compare damping presets or choose your own initial conditions.
 
 [Back to Teaching]({{ '/teaching/' | relative_url }})
+
+<script defer src="{{ '/assets/js/course-accordion.js' | relative_url }}"></script>

@@ -14,11 +14,12 @@ This is a **semester-independent course overview**. Official meeting times, exam
 
 <nav class="course-unit-nav" aria-label="On this page">
   <a href="#syllabus">Syllabus</a>
-  <a href="#course-schedule">General schedule</a>
   <a href="#lecture-materials">Lecture materials</a>
 </nav>
 
-<h2 id="syllabus">Course syllabus</h2>
+<details class="course-section" id="syllabus" name="course-sections">
+  <summary><span class="course-section__title">Course syllabus</span></summary>
+  <div class="course-section__body" markdown="1">
 
 ### 1. Course information
 
@@ -65,16 +66,20 @@ The following illustrates the grading breakdown used in Spring 2026. The number 
 
 **Exams:** Written exams assess numerical methods, mathematical reasoning, and the interpretation of numerical results. The final exam is cumulative; semester-specific exam rules are provided separately.
 
-<h3 id="course-schedule">5. General course schedule</h3>
+  </div>
+</details>
 
-This schedule describes the order of major topics; exact pacing and assessment dates depend on the semester.
+<details class="course-section" id="lecture-materials" name="course-sections" open>
+  <summary><span class="course-section__title">Lecture materials</span></summary>
+  <div class="course-section__body" markdown="1">
 
-{% include course-general-schedule.html units=site.data.math375.units %}
-
-<h2 id="lecture-materials">Lecture materials</h2>
-
-The lectures below are organized sequentially by topic. Each entry includes a short description and a PDF of the slides, with one illustration space per topic group.
+The lectures below are organized sequentially by topic, with short descriptions and links to slide PDFs.
 
 {% include course-lecture-materials.html units=site.data.math375.units link_label="View slides" %}
 
+  </div>
+</details>
+
 [Back to Teaching]({{ '/teaching/' | relative_url }})
+
+<script defer src="{{ '/assets/js/course-accordion.js' | relative_url }}"></script>

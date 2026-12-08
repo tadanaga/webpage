@@ -110,6 +110,7 @@ const ctx = canvas.getContext('2d');
 
 let state;        // { F, bounds, h, duration } from the last successful apply()
 let view;         // pixel/coordinate mapping from the last draw()
+let scene; // Mathematical geometry shared with the TikZ exporter
 let seeds = [];   // initial conditions added by clicking
 
 // Each preset: [f, g, xmin, xmax, ymin, ymax, h, piticks]
@@ -150,7 +151,7 @@ function apply() {
       throw Error('Choose a trajectory time from 1 to 100.');
     }
 
-    state = { F: (x, y) => [f(x, y), g(x, y)], bounds, h, duration };
+    state = { expressions: [$('f').value, $('g').value], F: (x, y) => [f(x, y), g(x, y)], bounds, h, duration };
     seeds = [];
     $('error').textContent = '';
     draw();
@@ -180,6 +181,8 @@ function draw() {
   const left = (W - s * (b - a)) / 2;
   const top = (H - s * (d - c)) / 2;
   view = { s, left, top, a, b, c, d };
+
+  scene = { bounds: [a,b,c,d], expressions: state.expressions, field: [], curves: [], nullclines: [], seeds: seeds.map(v => v.slice()), pi: $('piticks').checked };
 
   // Math coordinates -> canvas pixels
   const p = (x, y) => [left + (x - a) * s, top + (d - y) * s];
@@ -288,6 +291,7 @@ function draw() {
 
   for (const [x, y, u, v, m] of samples) {
     if (m > 1e-12) {
+      scene.field.push([[x-u/m*h*.35,y-v/m*h*.35],[x+u/m*h*.35,y+v/m*h*.35]]);
       arrow(x, y, u / m * h * 0.7, v / m * h * 0.7, color(hi > lo ? (m - lo) / (hi - lo) : 0.5));
     }
   }
@@ -322,6 +326,7 @@ function draw() {
               }
             }
             if (hits.length === 2) {
+              scene.nullclines.push({points: hits, component: k});
               line(hits[0], hits[1], k ? '#287b45' : '#aa4380', 1.8);
             }
           }
@@ -335,6 +340,8 @@ function draw() {
 
   for (const seed of seeds) {
     for (const sign of [-1, 1]) {            // backward, then forward in time
+      const curve = { points: [seed.slice()], sign };
+      scene.curves.push(curve);
       let v = seed.slice();
       let time = 0;
       let dt = 0.01;
@@ -362,6 +369,7 @@ function draw() {
         }
 
         if (!inside(half)) break;
+        curve.points.push(half.slice());
         ctx.lineTo(...p(...half));
 
         // Orange arrowhead every 100 steps along the forward branch

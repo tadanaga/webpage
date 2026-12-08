@@ -295,6 +295,10 @@ permalink: /tools/nonlinear-systems/
       font-size: 13px;
       color: #687b72;
     }
+    .export-panel {margin-top:24px;border-top:1px solid #dce1da;padding-top:20px}
+    .export-options {display:flex;gap:16px;flex-wrap:wrap;align-items:end}
+    .export-options input[type=number] {width:100px}
+    #tikz-output {width:100%;height:180px;font:12px monospace;white-space:pre;margin-top:12px}
   </style>
 </head>
 
@@ -412,9 +416,25 @@ permalink: /tools/nonlinear-systems/
         Trajectories and nullclines are numerical approximations. Curves stop at
         the plot boundary, an undefined value, or the integration limit.
       </p>
+      <section class="export-panel" aria-labelledby="export-title">
+        <h2 id="export-title">Export TikZ</h2>
+        <p class="help">Export the current plot for your notes: gray field marks, blue curves, and forward-time arrowheads. Add trajectories by clicking above, then export. Equal axis scales are preserved.</p>
+        <div class="export-options">
+          <div><label for="export-width">Plot width (cm)</label><input id="export-width" type="number" min="3" max="20" step="0.5" value="10"></div>
+          <label class="check"><input id="export-field" type="checkbox" checked> Direction field</label>
+          <label class="check"><input id="export-dots" type="checkbox"> Initial-condition dots</label>
+          <label class="check"><input id="export-nullclines" type="checkbox"> Nullclines (when shown)</label>
+          <label class="check"><input id="export-grid" type="checkbox"> Grid</label>
+        </div>
+        <button id="copy-tikz" type="button">Copy TikZ</button>
+        <button id="download-tikz" type="button">Download standalone .tex</button>
+        <p class="help" id="export-status" role="status"></p>
+        <details><summary>Generated TikZ</summary><textarea id="tikz-output" readonly aria-label="Generated TikZ code"></textarea></details>
+      </section>
     </section>
   </main>
 
   <script src="app.js"></script>
+  <script src="tikz-export.js"></script>
 </body>
 </html>

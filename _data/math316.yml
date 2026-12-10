@@ -67,7 +67,7 @@ units:
       - number: "2.5"
         title: "Unforced spring–mass systems"
         description: "Classifying undamped, underdamped, critically damped, and overdamped motion."
-        pdf: "/files/Math316/2.5-unforced-spings.pdf"
+        pdf: "/files/Math316/2.5-unforced-springs.pdf"
       - number: "2.6"
         title: "Method of undetermined coefficients"
         description: "Finding particular solutions by the method of undetermined coefficients."

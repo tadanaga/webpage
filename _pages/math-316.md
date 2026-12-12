@@ -72,7 +72,7 @@ The following is a representative grading breakdown, not a promise that future o
   <summary><span class="course-section__title">Lecture materials</span></summary>
   <div class="course-section__body" markdown="1">
 
-Lecture notes are arranged sequentially by chapter. Available materials link directly to PDFs.
+Lecture notes are organized by chapter and lesson, with PDFs for all five chapters. The method of undetermined coefficients (Section 2.6) is available as two separate parts or as one combined PDF.
 
 {% include course-lecture-materials.html units=site.data.math316.units link_label="View notes" %}
 

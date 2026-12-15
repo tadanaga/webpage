@@ -10,6 +10,7 @@ let simulation;       // { p, data, step } from the last successful apply()
 let time = 0;         // current simulation time (s)
 let playing = false;
 let last = 0;         // timestamp of the previous animation frame
+let scene;
 let phaseView;        // phase-plane chart geometry, used for click-to-set-initial-condition
 
 /* ------------------------------------------------------------------ *
@@ -133,6 +134,7 @@ function chart(id, bounds, xLabel, yLabel, pi = false) {
   ctx.fillStyle = '#62776a';
 
   function line(x, y, X, Y, color) {
+    if(!ToolUI.grid() && color==='#edf0ea')return;
     ctx.beginPath();
     ctx.moveTo(...p(x, y));
     ctx.lineTo(...p(X, Y));
@@ -234,37 +236,28 @@ function draw() {
   const q = chart('phase', [xmin, xmax, -vmax, vmax], 'θ', 'θ′', true);
   phaseView = { ...q };
 
+  let phaseMax=0;
+  const spacing=Number($('h').value);
+  if(!Number.isFinite(spacing)||spacing<.2||spacing>5){$('error').textContent='Choose grid spacing from 0.2 to 5.';q.ctx.restore();return;}
+  const phaseSamples=[];
+  // Bound the work when rotations make the displayed angle range wide.
+  const effectiveSpacing=Math.max(spacing,(xmax-xmin)/160,vmax/80);
+  for(let i=Math.ceil(xmin/effectiveSpacing);i<=Math.floor(xmax/effectiveSpacing);i++)for(let j=Math.ceil(-vmax/effectiveSpacing);j<=Math.floor(vmax/effectiveSpacing);j++){
+    const x=i*effectiveSpacing,y=j*effectiveSpacing,u=y,v=-p.gamma*y-p.omega**2*Math.sin(x),speed=Math.hypot(u,v);
+    phaseSamples.push({x,y,u,v,speed});phaseMax=Math.max(phaseMax,speed);
+  }
+  ToolUI.legend(0,phaseMax);
+  scene={bounds:[xmin,xmax,-vmax,vmax],expressions:["thetaDot","-gamma*thetaDot-omega^2*sin(theta)"],field:[],curves:[],nullclines:[],seeds:[[data[0][1],data[0][2]]],pi:true,labels:['\\theta',"\\theta'"],title:'Pendulum Simulator',filename:'pendulum-phase-plane'};
+  const visibleEnd=$('reveal').checked?Math.min(data.length-1,Math.floor(time/simulation.step)):data.length-1;
+  scene.curves.push({points:data.slice(0,visibleEnd+1).map(row=>[row[1],row[2]]),sign:1});
+  if($('reveal').checked)scene.curves[0].points.push([now[1],now[2]]);
+  if($('field').checked)for(const {x,y,u,v}of phaseSamples){const U=u*q.w/(xmax-xmin),V=v*q.h/(2*vmax),n=Math.hypot(U,V);if(n<1e-9)continue;const len=Math.min(effectiveSpacing*q.w/(xmax-xmin),effectiveSpacing*q.h/(2*vmax))*.65,dx=U/n*len*(xmax-xmin)/q.w,dy=V/n*len*(2*vmax)/q.h;scene.field.push([[x-dx/2,y-dy/2],[x+dx/2,y+dy/2]]);}
+
   if ($('field').checked) {
-    const dx = Math.PI * Math.max(1, Math.ceil((xmax - xmin) / (30 * Math.PI)));
-    const spacing = dx / 3;
-
-    for (let x = Math.ceil(xmin / spacing) * spacing; x <= xmax; x += spacing) {
-      for (let j = -8; j <= 8; j++) {
-        const y = j * vmax / 8;
-        const u = y;
-        const v = -p.gamma * y - p.omega ** 2 * Math.sin(x);
-
-        // Direction in pixel space (screen y points down)
-        const U = u * q.w / (xmax - xmin);
-        const V = -v * q.h / (2 * vmax);
-        const n = Math.hypot(U, V);
-        if (n < 1e-9) continue;
-
-        const [px, py] = q.p(x, y);
-        const len = Math.min(q.w / 40, q.h / 26);
-        const ux = U / n, uy = V / n;
-        const ex = px + ux * len / 2, ey = py + uy * len / 2;
-
-        q.ctx.strokeStyle = '#bdc7c1';
-        q.ctx.lineWidth = 1;
-        q.ctx.beginPath();
-        q.ctx.moveTo(px - ux * len / 2, py - uy * len / 2);
-        q.ctx.lineTo(ex, ey);
-        q.ctx.moveTo(ex - ux * 4 - uy * 2, ey - uy * 4 + ux * 2);
-        q.ctx.lineTo(ex, ey);
-        q.ctx.lineTo(ex - ux * 4 + uy * 2, ey - uy * 4 - ux * 2);
-        q.ctx.stroke();
-      }
+    for(const {x,y,u,v,speed}of phaseSamples) {
+      const U=u*q.w/(xmax-xmin),V=-v*q.h/(2*vmax),n=Math.hypot(U,V);if(n<1e-9)continue;
+      const [px,py]=q.p(x,y),len=Math.min(effectiveSpacing*q.w/(xmax-xmin),effectiveSpacing*q.h/(2*vmax))*.65,ux=U/n,uy=V/n,ex=px+ux*len/2,ey=py+uy*len/2,z=Math.min(4,len*.35);
+      q.ctx.strokeStyle=ToolUI.color(speed,0,phaseMax);q.ctx.lineWidth=1.2;q.ctx.beginPath();q.ctx.moveTo(px-ux*len/2,py-uy*len/2);q.ctx.lineTo(ex,ey);q.ctx.moveTo(ex-ux*z-uy*z*.5,ey-uy*z+ux*z*.5);q.ctx.lineTo(ex,ey);q.ctx.lineTo(ex-ux*z+uy*z*.5,ey-uy*z-ux*z*.5);q.ctx.stroke();
     }
   }
 
@@ -282,7 +275,7 @@ function draw() {
   // ---- Angle versus time ----
   const pad = Math.max(.3, (amax - amin) * .08);
   const a = chart('angle', [0, p.duration, amin - pad, amax + pad], 't (s)', 'θ (rad)');
-  curve(a, 0, 1, '#aa5260');
+  curve(a, 0, 1, '#397fab');
   dot(a, time, now[1], '#cf793d', 5);
   a.ctx.restore();
 
@@ -468,3 +461,6 @@ function frame(stamp) {
 new ResizeObserver(draw).observe($('phase'));
 apply();
 requestAnimationFrame(frame);
+
+$('show-grid').onchange=draw;
+$('h').oninput=draw;

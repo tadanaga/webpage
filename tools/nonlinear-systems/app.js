@@ -151,7 +151,7 @@ function apply() {
       throw Error('Choose a trajectory time from 1 to 100.');
     }
 
-    state = { expressions: [$('f').value, $('g').value], F: (x, y) => [f(x, y), g(x, y)], bounds, h, duration };
+    state = { inputs: [...ids,'duration'].map(id=>$(id).value.trim()), expressions: [$('f').value, $('g').value], F: (x, y) => [f(x, y), g(x, y)], bounds, h, duration };
     seeds = [];
     $('error').textContent = '';
     draw();
@@ -182,7 +182,7 @@ function draw() {
   const top = (H - s * (d - c)) / 2;
   view = { s, left, top, a, b, c, d };
 
-  scene = { bounds: [a,b,c,d], expressions: state.expressions, field: [], curves: [], nullclines: [], seeds: seeds.map(v => v.slice()), pi: $('piticks').checked };
+  scene = { labels: ['x','y'],filename:'nonlinear-systems', bounds: [a,b,c,d], expressions: state.expressions, field: [], curves: [], nullclines: [], seeds: seeds.map(v => v.slice()), pi: $('piticks').checked };
 
   // Math coordinates -> canvas pixels
   const p = (x, y) => [left + (x - a) * s, top + (d - y) * s];
@@ -190,6 +190,7 @@ function draw() {
   const inside = v => finite(v) && v[0] >= a && v[0] <= b && v[1] >= c && v[1] <= d;
 
   function line(u, v, color, width = 1) {
+    if(!ToolUI.grid() && ['#edf0ea','#e9eee8'].includes(color))return;
     ctx.beginPath();
     ctx.moveTo(...p(...u));
     ctx.lineTo(...p(...v));
@@ -280,19 +281,12 @@ function draw() {
   const lo = speeds.length ? Math.min(...speeds) : 0;
   const hi = speeds.length ? Math.max(...speeds) : 0;
 
-  // Speed -> color (matches the legend gradient)
-  const stops = [[67, 59, 135], [40, 125, 142], [52, 182, 121], [244, 221, 81]];
-  function color(t) {
-    const z = Math.max(0, Math.min(1, t)) * 3;
-    const i = Math.min(2, Math.floor(z));
-    const f = z - i;
-    return 'rgb(' + stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f)).join(',') + ')';
-  }
+  const color = t => ToolUI.color(t,0,1);
 
   for (const [x, y, u, v, m] of samples) {
-    if (m > 1e-12) {
-      scene.field.push([[x-u/m*h*.35,y-v/m*h*.35],[x+u/m*h*.35,y+v/m*h*.35]]);
-      arrow(x, y, u / m * h * 0.7, v / m * h * 0.7, color(hi > lo ? (m - lo) / (hi - lo) : 0.5));
+    if (m > 1e-12 && ToolUI.field()) {
+      scene.field.push([[x-u/m*h*.325,y-v/m*h*.325],[x+u/m*h*.325,y+v/m*h*.325]]);
+      arrow(x, y, u / m * h * 0.65, v / m * h * 0.65, color(hi > lo ? (m - lo) / (hi - lo) : 0.5));
     }
   }
   $('slow').textContent = Number(lo.toPrecision(3));
@@ -374,12 +368,12 @@ function draw() {
 
         // Orange arrowhead every 100 steps along the forward branch
         if (sign > 0 && steps % 100 === 0) {
-          ctx.strokeStyle = '#c17443';
+          ctx.strokeStyle = '#397fab';
           ctx.lineWidth = 2;
           ctx.stroke();
           const vel = F(...half);
           const m = Math.hypot(...vel);
-          if (m > 0) arrow(...half, vel[0] / m * 10 / s, vel[1] / m * 10 / s, '#c17443');
+          if (m > 0) arrow(...half, vel[0] / m * 10 / s, vel[1] / m * 10 / s, '#397fab');
           ctx.beginPath();
           ctx.moveTo(...p(...half));
         }
@@ -389,7 +383,7 @@ function draw() {
       }
 
       if (steps >= 15000) limited++;
-      ctx.strokeStyle = '#c17443';
+      ctx.strokeStyle = '#397fab';
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -397,7 +391,7 @@ function draw() {
     // Dot at the initial condition
     ctx.beginPath();
     ctx.arc(...p(...seed), 3.5, 0, 2 * Math.PI);
-    ctx.fillStyle = '#c17443';
+    ctx.fillStyle = '#397fab';
     ctx.fill();
   }
 
@@ -446,6 +440,7 @@ $('clear').onclick = () => {
 // Click the plot to add an initial condition
 canvas.onclick = e => {
   if (!view) return;
+  if(!state||![...ids,'duration'].every((id,i)=>$(id).value.trim()===state.inputs[i])){$('error').textContent='Press Update plot to apply the edited equation and bounds first.';return;}
   const r = canvas.getBoundingClientRect();
   const { s, left, top, a, b, c, d } = view;
   const x = a + (e.clientX - r.left - left) / s;
@@ -463,3 +458,8 @@ canvas.onclick = e => {
 
 new ResizeObserver(draw).observe(canvas);
 apply();
+
+
+for(const id of ['show-grid','show-field'])$(id).onchange=draw;
+
+$('add').onclick=()=>{try{if(!state||![...ids,'duration'].every((id,i)=>$(id).value.trim()===state.inputs[i]))throw Error('Press Update plot to apply the edited equation and bounds first.');const x=expression($('x0').value)(NaN,NaN),y=expression($('y0').value)(NaN,NaN),[a,b,c,d]=state.bounds;if(![x,y].every(Number.isFinite)||x<a||x>b||y<c||y>d)throw Error('Enter an initial condition inside the window.');if(seeds.length>=30)throw Error('Clear solutions before adding more than 30 initial conditions.');seeds.push([x,y]);$('error').textContent='';draw();}catch(e){$('error').textContent=e.message;}};

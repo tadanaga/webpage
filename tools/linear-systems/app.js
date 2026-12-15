@@ -98,6 +98,8 @@ function draw() {
     $('error').textContent = 'Enter four finite matrix entries between −1,000,000 and 1,000,000.';
     return;
   }
+  const half=Number($('L').value),spacing=Number($('h').value);
+  if(!Number.isFinite(half)||!Number.isFinite(spacing)||half<.1||half>15||spacing<.1||spacing>5||Math.ceil(2*half/spacing+1)**2>12000){scene=undefined;$('error').textContent='Choose a window half-width from 0.1 to 15 and spacing from 0.1 to 5 (at most 12000 arrows).';return;}
   $('error').textContent = '';
 
   const [a, b, c, d] = A;
@@ -123,11 +125,12 @@ function draw() {
   const cy = H / 2;
   box = { s, cx, cy, L };
 
-  scene = { bounds: [-L,L,-L,L], expressions: [a+'*x+('+b+')*y',c+'*x+('+d+')*y'], field: [], curves: [], nullclines: [], eigendirections: [], seeds: seeds.map(v=>v.slice()), pi: false };
+  scene = { labels: ['x','y'],filename:'linear-systems', bounds: [-L,L,-L,L], expressions: [a+'*x+('+b+')*y',c+'*x+('+d+')*y'], field: [], curves: [], nullclines: [], eigendirections: [], seeds: seeds.map(v=>v.slice()), pi: false };
   // Math coordinates -> canvas pixels
   const p = (x, y) => [cx + x * s, cy - y * s];
 
   function line(x, y, X, Y, color, width = 1) {
+    if(!ToolUI.grid() && ['#edf0ea','#e9eee8'].includes(color))return;
     ctx.beginPath();
     ctx.moveTo(...p(x, y));
     ctx.lineTo(...p(X, Y));
@@ -232,13 +235,15 @@ function draw() {
       const u = a * x + b * y;
       const v = c * x + d * y;
       const m = Math.hypot(u, v);
-      if (m > 1e-12) {
-        const scale = .6 * h / ($('normalized').checked ? m : maxM);
-        scene.field.push([[x,y],[x+u*scale,y+v*scale]]);
-        arrow(x, y, u * scale, v * scale, '#6a91a4');
+      if (m > 1e-12 && ToolUI.field()) {
+        const scale = .65 * h / ($('normalized').checked ? m : maxM);
+        scene.field.push([[x-u*scale/2,y-v*scale/2],[x+u*scale/2,y+v*scale/2]]);
+        arrow(x-u*scale/2, y-v*scale/2, u * scale, v * scale, ToolUI.color(m,0,maxM));
       }
     }
   }
+
+  ToolUI.legend(0,maxM);
 
   // ---- Trajectories (fixed-step RK4 for x' = Ax) ----
   const f = ([x, y]) => [a * x + b * y, c * x + d * y];
@@ -260,7 +265,7 @@ function draw() {
       let v = [...seed];
       ctx.beginPath();
       ctx.moveTo(...p(...v));
-      ctx.strokeStyle = '#c17443';
+      ctx.strokeStyle = '#397fab';
       ctx.lineWidth = 2;
 
       for (let i = 0; i < 5000; i++) {
@@ -275,7 +280,7 @@ function draw() {
     }
 
     // Dot at the initial condition
-    ctx.fillStyle = '#c17443';
+    ctx.fillStyle = '#397fab';
     ctx.beginPath();
     ctx.arc(...p(...seed), 3.5, 0, Math.PI * 2);
     ctx.fill();
@@ -285,7 +290,7 @@ function draw() {
     for (let i = 0; i < 30; i++) v = step(v, dt);
     const vel = f(v);
     const n = Math.hypot(...vel);
-    if (n > 1e-8) arrow(...v, vel[0] / n * 10 / s, vel[1] / n * 10 / s, '#c17443', 2);
+    if (n > 1e-8) arrow(...v, vel[0] / n * 10 / s, vel[1] / n * 10 / s, '#397fab', 2);
   }
 
   ctx.restore();
@@ -325,6 +330,7 @@ canvas.onclick = e => {
   const y = -(e.clientY - r.top - cy) / s;
 
   if (Math.abs(x) <= L && Math.abs(y) <= L) {
+    if(seeds.length>=30){$('error').textContent='Clear solutions before adding more than 30 initial conditions.';return;}
     seeds.push([x, y]);
     draw();
   }
@@ -332,3 +338,10 @@ canvas.onclick = e => {
 
 new ResizeObserver(draw).observe(canvas);
 draw();
+
+
+for(const id of ['show-grid','show-field'])$(id).onchange=draw;
+
+$('add').onclick=()=>{const x=Number($('x0').value),y=Number($('y0').value),L=Number($('L').value);if(![$('x0').value.trim(),$('y0').value.trim()].every(Boolean)||![x,y].every(Number.isFinite)||Math.max(Math.abs(x),Math.abs(y))>L){$('error').textContent='Enter an initial condition inside the window.';return;}if(seeds.length>=30){$('error').textContent='Clear solutions before adding more than 30 initial conditions.';return;}seeds.push([x,y]);draw();};
+
+ids.forEach(id=>$(id).addEventListener('input',()=>{$('preset').value='custom';}));

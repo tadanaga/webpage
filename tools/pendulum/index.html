@@ -271,7 +271,7 @@ permalink: /tools/pendulum/
       }
     }
   </style>
-</head>
+<link rel="stylesheet" href="../shared/ui.css"></head>
 
 <body>
   <header>
@@ -293,7 +293,7 @@ permalink: /tools/pendulum/
         <h2>Set the pendulum in motion</h2>
 
         <div>
-          <label for="preset">Try a sample motion</label>
+          <label for="preset">Try a sample</label>
           <select id="preset">
             <option value="small">1. Undamped — Small Swings</option>
             <option value="separatrix">2. Undamped — Separatrix</option>
@@ -372,11 +372,9 @@ permalink: /tools/pendulum/
         <label class="check">
           <input id="reveal" type="checkbox"> Reveal curves as the pendulum moves
         </label>
-        <label class="check">
-          <input id="field" type="checkbox" checked> Show direction field
-        </label>
+        <label class="check"><input id="field" type="checkbox" checked> Show direction field</label><label class="check"><input id="show-grid" type="checkbox" checked> Show grid</label>
 
-        <span id="regime"></span>
+        <label for="h">Grid spacing (phase plane)</label><input id="h" type="number" value="1" min="0.2" max="5" step="any"><span id="regime"></span>
         <div class="help" id="readout"></div>
       </div>
 
@@ -387,7 +385,7 @@ permalink: /tools/pendulum/
                 aria-label="Animated pendulum synchronized with the plots"></canvas>
       </div>
 
-      <!-- Supporting phase and time plots -->
+<div id="scale"></div><div class="scale-labels"><span id="slow"></span><span>Phase speed √(θ′² + θ″²)</span><span id="fast"></span></div>      <!-- Supporting phase and time plots -->
       <div class="lower">
         <div class="panel">
           <h2>Phase plane</h2>
@@ -406,13 +404,14 @@ permalink: /tools/pendulum/
         </div>
       </div>
 
-      <p class="help">
+<section class="panel export-panel" aria-labelledby="export-title"><h2 id="export-title">Export TikZ</h2><p class="help">Export the displayed phase plane with gray field marks and blue curves. The reveal-curves option controls how much of the curve is exported.</p><div class="export-options"><div><label for="export-width">Plot width (cm)</label><input id="export-width" type="number" value="10" min="3" max="20"></div><label class="check"><input id="export-field" type="checkbox" checked> Direction field</label><label class="check"><input id="export-dots" type="checkbox"> Initial-condition dots</label><label class="check"><input id="export-grid" type="checkbox"> Grid</label></div><button id="copy-tikz" type="button">Copy TikZ</button><button id="download-tikz" type="button">Download standalone .tex</button><p id="export-status" class="help" role="status"></p><details><summary>Generated TikZ</summary><textarea id="tikz-output" readonly aria-label="Generated TikZ code"></textarea></details></section>      <p class="help">
         Computed with fourth-order Runge–Kutta. The physical display wraps
         naturally with each revolution; the plots preserve the full angle.
       </p>
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <script src="../shared/ui.js"></script><script src="app.js"></script>
+<script src="../shared/tikz-export.js"></script>
 </body>
 </html>

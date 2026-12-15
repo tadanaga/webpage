@@ -1,7 +1,7 @@
 ---
 layout: single
 title: "Tools"
-description: "Interactive mathematics resources including a mathematicians timeline and a phase-plane explorer for linear systems."
+description: "Interactive mathematics resources including scalar ODE and phase-plane explorers, a pendulum simulator, and a mathematicians timeline."
 permalink: /tools/
 author_profile: true
 ---
@@ -18,6 +18,17 @@ Interactive resources and historical references for exploring mathematical ideas
     </div>
     <div class="tool-resource__action">
       <a href="{{ '/timeline/' | relative_url }}" aria-label="Explore the mathematicians timeline">Explore timeline <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
+
+  <article class="tool-resource">
+    <div class="tool-resource__body">
+      <span class="tool-resource__eyebrow">Differential equations · Interactive visualization</span>
+      <h2 class="tool-resource__title">Scalar ODE Explorer</h2>
+      <p>Explore first-order equations x′ = f(x,t) with a normalized direction field. Click to choose initial conditions, compare numerical solution curves, and export figures to TikZ.</p>
+    </div>
+    <div class="tool-resource__action">
+      <a href="{{ '/tools/scalar-ode/' | relative_url }}" aria-label="Open the scalar ODE explorer">Open scalar explorer <span aria-hidden="true">↗</span></a>
     </div>
   </article>
 

@@ -81,6 +81,8 @@ Lecture notes are organized by chapter and lesson, with PDFs for all five chapte
 
 <h2 id="interactive-tools">Interactive tools</h2>
 
+[**Scalar ODE Explorer**]({{ '/tools/scalar-ode/' | relative_url }}) — Plot normalized direction fields for **x′ = f(x,t)**, click to add numerical solutions, and export figures to TikZ.
+
 [**Linear Systems Explorer**]({{ '/tools/linear-systems/' | relative_url }}) — Plot direction fields for **x′ = Ax**, change the matrix, and click to trace solution trajectories. Includes sample portraits, eigenvalues, and real eigendirections.
 
 [Nonlinear Systems Explorer]({{ "/tools/nonlinear-systems/" | relative_url }}) — Enter two functions, explore direction fields and nullclines, and click to trace trajectories. Includes pendulum, saddle and spiral, and saddle and node examples.

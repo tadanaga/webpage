@@ -167,7 +167,10 @@ function draw() {
   // ---- Grid, axes, and labels ----
   ctx.font = '11px system-ui';
   ctx.fillStyle = '#819187';
-  for (let j = -L; j <= L; j++) {
+  const tickBase=10**Math.floor(Math.log10(2*L/8));
+  const tickStep=[1,2,5,10].find(n=>n*tickBase>=2*L/8)*tickBase;
+  for(let tick=Math.ceil(-L/tickStep);tick<=Math.floor(L/tickStep+1e-9);tick++) {
+    const j=Number((tick*tickStep).toPrecision(6));
     line(j, -L, j, L, '#edf0ea');
     line(-L, j, L, j, '#edf0ea');
     if (j) {

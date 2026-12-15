@@ -21,6 +21,8 @@ main:
     children:
       - title: "Mathematicians Timeline"
         url: /timeline/
+      - title: "Scalar ODE Explorer"
+        url: /tools/scalar-ode/
       - title: "Linear Systems Explorer"
         url: /tools/linear-systems/
       - title: "Nonlinear Systems Explorer"

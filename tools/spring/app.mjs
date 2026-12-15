@@ -71,6 +71,22 @@ function updateText(state){
   $('seek').setAttribute('aria-valuetext',`${format(time,2)} seconds`);
 }
 
+function springPath(anchor,end,y){
+  const start=anchor+36,finish=end-18,turns=10;
+  const pitch=(finish-start)/turns,radiusX=16,radiusY=12,kappa=4*(Math.SQRT2-1)/3;
+  const quadrants=[[1,0],[0,1],[-1,0],[0,-1],[1,0]];
+  let path=`M${anchor} ${y}H${start}`;
+  // Advance each quarter ellipse along the spring axis to form a smooth helix.
+  for(let quarter=0;quarter<turns*4;quarter++){
+    const[cosA,sinA]=quadrants[quarter%4],[cosB,sinB]=quadrants[quarter%4+1];
+    const ax=start+pitch*quarter/4+radiusX*(cosA-1),ay=y+radiusY*sinA;
+    const bx=start+pitch*(quarter+1)/4+radiusX*(cosB-1),by=y+radiusY*sinB;
+    const coordinates=[ax+pitch/12-kappa*radiusX*sinA,ay+kappa*radiusY*cosA,bx-pitch/12+kappa*radiusX*sinB,by-kappa*radiusY*cosB,bx,by];
+    path+=`C${coordinates.map(value=>value.toFixed(2)).join(' ')}`;
+  }
+  return`${path}H${end.toFixed(2)}`;
+}
+
 function render(forceText=false){
   const state=model.at(time),dotX=px(time),dotY=py(state.x);
   $('tracking-dot').setAttribute('cx',dotX);$('tracking-dot').setAttribute('cy',dotY);
@@ -79,10 +95,7 @@ function render(forceText=false){
   $('seek').value=time;
   const center=340+160*state.x/animationExtent,end=center-38;
   $('mass-group').setAttribute('transform',`translate(${center} 0)`);
-  const lead=18,coilStart=67+lead,coilEnd=end-lead,coils=10;
-  let coil=`M67 153H${coilStart}`;
-  for(let i=0;i<=coils*2;i++){const x=coilStart+(coilEnd-coilStart)*i/(coils*2),y=i===0||i===coils*2?153:153+(i%2?-11:11);coil+=`L${x.toFixed(2)} ${y}`;}
-  coil+=`H${end.toFixed(2)}`;$('spring-coil').setAttribute('d',coil);
+  $('spring-coil').setAttribute('d',springPath(67,end,153));
   const damperStart=67+(end-67)*.42,damperEnd=67+(end-67)*.64,piston=67+(end-67)*.53;
   $('damper-left').setAttribute('d',`M67 193H${damperStart}M${damperEnd} 185H${damperStart}V201H${damperEnd}`);
   $('damper-right').setAttribute('d',`M${piston} 187V199M${piston} 193H${end}`);

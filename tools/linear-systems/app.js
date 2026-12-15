@@ -6,6 +6,7 @@ const canvas = $('canvas');
 const ctx = canvas.getContext('2d');
 
 let seeds = [];   // initial conditions added by clicking
+let scene; // Geometry shared with the TikZ exporter
 let box;          // plot geometry from the last draw(), used for click handling
 const ids = ['a', 'b', 'c', 'd'];
 
@@ -53,6 +54,7 @@ function draw() {
   // ---- Read and validate the matrix and sliders ----
   const A = matrix();
   if (A.some(x => !Number.isFinite(x) || Math.abs(x) > 1e6)) {
+    scene = undefined;
     $('error').textContent = 'Enter four finite matrix entries between −1,000,000 and 1,000,000.';
     return;
   }
@@ -81,6 +83,7 @@ function draw() {
   const cy = H / 2;
   box = { s, cx, cy, L };
 
+  scene = { bounds: [-L,L,-L,L], expressions: [a+'*x+('+b+')*y',c+'*x+('+d+')*y'], field: [], curves: [], nullclines: [], eigendirections: [], seeds: seeds.map(v=>v.slice()), pi: false };
   // Math coordinates -> canvas pixels
   const p = (x, y) => [cx + x * s, cy - y * s];
 
@@ -139,6 +142,7 @@ function draw() {
 
   // ---- Classification and eigenvalue readout ----
   const meta = info(A);
+  scene.isolated = Math.abs(meta.det) > 1e-12 * Math.max(1, ...A.map(x=>x*x));
   $('kind').textContent = meta.kind;
 
   const eig = meta.disc >= 0
@@ -164,6 +168,7 @@ function draw() {
       const norm = Math.hypot(...v);
       if (norm > 1e-12) {
         v = v.map(x => x / norm);
+        scene.eigendirections.push([[-v[0]*L*3,-v[1]*L*3],[v[0]*L*3,v[1]*L*3]]);
         ctx.setLineDash([6, 5]);
         line(-v[0] * L * 3, -v[1] * L * 3, v[0] * L * 3, v[1] * L * 3, '#99af72', 1.5);
         ctx.setLineDash([]);
@@ -187,6 +192,7 @@ function draw() {
       const m = Math.hypot(u, v);
       if (m > 1e-12) {
         const scale = .6 * h / ($('normalized').checked ? m : maxM);
+        scene.field.push([[x,y],[x+u*scale,y+v*scale]]);
         arrow(x, y, u * scale, v * scale, '#6a91a4');
       }
     }
@@ -207,6 +213,8 @@ function draw() {
 
   for (const seed of seeds) {
     for (const sign of [-1, 1]) {            // backward, then forward in time
+      const curve = { points: [seed.slice()], sign };
+      scene.curves.push(curve);
       let v = [...seed];
       ctx.beginPath();
       ctx.moveTo(...p(...v));
@@ -216,6 +224,7 @@ function draw() {
       for (let i = 0; i < 5000; i++) {
         const next = step(v, dt * sign);
         if (!next.every(Number.isFinite) || Math.max(...next.map(Math.abs)) > L * 1.1) break;
+        curve.points.push(next.slice());
         ctx.lineTo(...p(...next));
         if (Math.hypot(next[0] - v[0], next[1] - v[1]) < 1e-8) break;
         v = next;

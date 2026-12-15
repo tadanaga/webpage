@@ -23,6 +23,8 @@ main:
         url: /timeline/
       - title: "Scalar ODE Explorer"
         url: /tools/scalar-ode/
+      - title: "Spring Oscillation Simulator"
+        url: /tools/spring/
       - title: "Linear Systems Explorer"
         url: /tools/linear-systems/
       - title: "Nonlinear Systems Explorer"
@@ -32,3 +34,4 @@ main:
 
   - title: "CV"
     url: /files/takahashi_cv.pdf
+

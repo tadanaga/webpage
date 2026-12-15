@@ -1,0 +1,152 @@
+---
+layout: null
+permalink: /tools/spring/
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#285b4b">
+  <meta name="description" content="Explore undamped, underdamped, critically damped, and overdamped spring motion. Adjust the physical parameters and watch a synchronized position–time plot and horizontal mass–spring animation.">
+  <title>Spring Oscillation Simulator</title>
+  <link rel="canonical" href="{{ '/tools/spring/' | absolute_url }}">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="header-inner">
+      <nav class="breadcrumb" aria-label="Related tools">
+        <a href="{{ '/tools/' | relative_url }}">All tools</a>
+        <a href="{{ '/teaching/math-316/' | relative_url }}">MATH 316 course</a>
+        <a href="{{ '/tools/pendulum/' | relative_url }}">Pendulum simulator</a>
+      </nav>
+      <p class="eyebrow">MOTION · SPRINGS · DIFFERENTIAL EQUATIONS</p>
+      <h1>Spring Oscillation Simulator</h1>
+      <p class="intro">One motion, two perspectives. Explore how mass, damping, and stiffness shape a spring’s motion.</p>
+      <p class="equation" aria-label="m x double prime plus gamma x prime plus k x equals zero"><i>m</i><i>x</i>″ + <i>γ</i><i>x</i>′ + <i>k</i><i>x</i> = 0</p>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="card parameter-card" aria-labelledby="parameter-title">
+      <h2 id="parameter-title" class="control-heading">Set the spring in motion</h2>
+      <form id="parameter-form" novalidate>
+        <label for="preset">Try a sample</label>
+        <select id="preset">
+          <option value="undamped">Undamped</option>
+          <option value="underdamped" selected>Underdamped</option>
+          <option value="critical">Critically damped</option>
+          <option value="overdamped">Overdamped</option>
+          <option value="custom" disabled>Custom parameters</option>
+        </select>
+        <p id="preset-description" class="sample-description">Oscillations gradually settle back to equilibrium.</p>
+
+        <div class="parameter-grid">
+          <div class="field"><label for="mass">Mass <i>m</i> <span>(kg)</span></label><input id="mass" name="mass" type="number" min="0.1" max="100" step="0.1" value="1" inputmode="decimal" required></div>
+          <div class="field"><label for="gamma">Damping <i>γ</i> <span>(N·s/m)</span></label><input id="gamma" name="gamma" type="number" min="0" max="100" step="0.1" value="0.6" inputmode="decimal" required></div>
+          <div class="field field-wide"><label for="stiffness">Spring constant <i>k</i> <span>(N/m)</span></label><input id="stiffness" name="stiffness" type="number" min="0.1" max="100" step="0.1" value="4" inputmode="decimal" required></div>
+          <div class="field"><label for="position">Initial <i>x</i> <span>(m)</span></label><input id="position" name="position" type="number" min="-10" max="10" step="0.1" value="1" inputmode="decimal" required></div>
+          <div class="field"><label for="velocity">Initial <i>x</i>′ <span>(m/s)</span></label><input id="velocity" name="velocity" type="number" min="-20" max="20" step="0.1" value="0" inputmode="decimal" required></div>
+          <div class="field field-wide"><label for="duration">Duration <span>(s)</span></label><input id="duration" name="duration" type="number" min="0.1" max="120" step="0.1" value="15" inputmode="decimal" required></div>
+        </div>
+        <button type="submit" class="button primary apply-button">Apply and restart</button>
+        <p id="form-message" class="form-message" role="status">Parameters are up to date.</p>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+      </form>
+
+      <div class="model-note">
+        <p>Position is measured from equilibrium. Positive values move the mass to the right.</p>
+        <p>Critical damping occurs at <span class="math"><i>γ</i> = 2√(<i>mk</i>)</span>.</p>
+        <dl class="model-facts">
+          <div><dt>Critical damping</dt><dd id="critical-value">4 N·s/m</dd></div>
+          <div><dt>Damping ratio <i>ζ</i></dt><dd id="ratio-value">0.150</dd></div>
+          <div><dt>Natural frequency <i>ω</i><sub>0</sub></dt><dd id="frequency-value">2 rad/s</dd></div>
+        </dl>
+      </div>
+    </aside>
+
+    <div class="simulation-area">
+      <section class="card playback-card" aria-labelledby="playback-title">
+        <div class="playback-heading"><h2 id="playback-title" class="control-heading">Animation controls</h2><span id="regime" class="regime">Underdamped</span></div>
+        <div class="transport-row">
+          <button id="play" class="button primary" type="button" title="Play or pause (Space)"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M5 3 13 8 5 13Z"/></svg><span id="play-label">Play</span></button>
+          <button id="restart" class="button" type="button" title="Return to the initial state"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.1 5.5A5.3 5.3 0 1 1 3 10M3 2.5v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
+          <div class="speed-control"><label for="speed">Speed</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+          <output id="time-readout" class="time-readout" for="seek"><i>t</i> = <span id="time-value">0.00</span> <span class="unit">s</span></output>
+        </div>
+        <div class="timeline-heading"><label for="seek">Scrub through time</label><span id="playback-state" role="status">Ready</span></div>
+        <input id="seek" class="timeline" type="range" min="0" max="15" step="0.001" value="0" aria-label="Simulation time" aria-valuetext="0.00 seconds">
+        <div class="timeline-scale" aria-hidden="true"><span>0 s</span><span id="duration-label">15 s</span></div>
+        <div class="display-options">
+          <label class="check"><input id="reveal" type="checkbox">Reveal curve as the spring moves</label>
+          <label class="check"><input id="show-grid" type="checkbox" checked>Show grid</label>
+          <label class="check"><input id="loop" type="checkbox">Loop</label>
+        </div>
+        <div class="current-state">
+          <span><span class="state-symbol"><i>x</i></span><output id="position-readout">1.000</output><span class="unit">m</span></span>
+          <span><span class="state-symbol"><i>x</i>′</span><output id="velocity-readout">0.000</output><span class="unit">m/s</span></span>
+          <p id="regime-description">Oscillations with a decaying amplitude.</p>
+        </div>
+      </section>
+
+      <div class="view-grid">
+        <section class="card visual-card" aria-labelledby="solution-title">
+          <div class="panel-heading"><h2 id="solution-title">Position versus time</h2><span class="legend"><span class="legend-line"></span><i>x</i>(<i>t</i>)</span></div>
+          <div class="plot-wrap" id="plot-wrap">
+            <svg id="solution" viewBox="0 0 600 320" role="img" aria-labelledby="plot-svg-title plot-svg-desc">
+              <title id="plot-svg-title">Position as a function of time</title>
+              <desc id="plot-svg-desc">The blue curve shows the solution. An orange dot and a vertical guide mark the current simulation time. Use the time slider or click the plot to move through time.</desc>
+              <defs><clipPath id="plot-boundary"><rect x="96" y="22" width="484" height="244"/></clipPath><clipPath id="reveal-clip"><rect id="reveal-rect" x="96" y="22" width="484" height="244"/></clipPath></defs>
+              <g id="chart-grid"></g><g id="chart-axes"></g>
+              <g clip-path="url(#plot-boundary)"><g clip-path="url(#reveal-clip)"><path id="solution-path" class="solution-path"/></g><line id="time-guide" class="time-guide" x1="96" x2="96" y1="22" y2="266"/><circle id="tracking-dot" class="tracking-dot" cx="96" cy="70" r="5.5"/></g>
+              <g id="chart-labels"></g>
+              <text class="axis-title" x="338" y="309" text-anchor="middle">Time t (s)</text>
+              <text class="axis-title" transform="translate(18 144) rotate(-90)" text-anchor="middle">Position x (m)</text>
+            </svg>
+          </div>
+          <p class="panel-caption"><span class="legend-dot"></span>The dot follows the mass. Click the plot to scrub.</p>
+        </section>
+
+        <section class="card visual-card" aria-labelledby="spring-title">
+          <div class="panel-heading"><h2 id="spring-title">Spring motion</h2><span class="mini-label">Horizontal motion</span></div>
+          <svg id="spring" viewBox="0 0 600 320" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
+            <title id="spring-svg-title">Animated horizontal mass–spring system</title>
+            <desc id="spring-svg-desc">A mass slides left and right, attached to a spring and damper on a fixed wall. The dashed line marks its equilibrium position.</desc>
+            <defs>
+              <pattern id="wall-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0M-2 2 2-2M6 10 10 6" stroke="#bcc6bf" stroke-width="1"/></pattern>
+              <linearGradient id="mass-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b7a65"/><stop offset="1" stop-color="#245644"/></linearGradient>
+              <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7ded8"/><stop offset="1" stop-color="#f3f5f2"/></linearGradient>
+            </defs>
+            <text x="340" y="49" class="diagram-label" text-anchor="middle">Equilibrium</text>
+            <line x1="340" x2="340" y1="62" y2="246" class="equilibrium-line"/>
+            <rect x="46" y="84" width="20" height="142" fill="url(#wall-hatch)"/>
+            <line x1="67" x2="67" y1="84" y2="226" stroke="#788d80" stroke-width="3"/>
+            <rect x="46" y="222" width="515" height="8" rx="3" fill="url(#rail-fill)"/>
+            <line x1="46" x2="561" y1="222" y2="222" stroke="#a7b6ac" stroke-width="1.5"/>
+            <path id="spring-coil" d="" fill="none" stroke="#3a6b59" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <g id="damper" stroke="#889b8e" stroke-width="2" fill="none"><path id="damper-left"/><path id="damper-right"/></g>
+            <text x="92" y="126" class="diagram-label math">k</text><text x="92" y="207" class="diagram-label math">γ</text>
+            <g id="mass-group" transform="translate(468 0)">
+              <ellipse cx="0" cy="222" rx="47" ry="5" fill="#284e3c" opacity="0.08"/>
+              <circle cx="-23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/><circle cx="23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/>
+              <rect x="-38" y="131" width="76" height="76" rx="11" fill="url(#mass-fill)"/>
+              <rect x="-37" y="132" width="74" height="74" rx="10" fill="none" stroke="#194733" stroke-opacity="0.35"/>
+              <path d="M-26 138H24" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
+              <text id="mass-label" x="0" y="177" text-anchor="middle" fill="#fff" class="mass-label">m</text>
+              <circle cx="0" cy="240" r="4.5" class="tracking-dot"/>
+            </g>
+            <g id="displacement-axis"></g>
+            <text x="340" y="309" text-anchor="middle" class="axis-title">Displacement x (m)</text>
+          </svg>
+          <p class="panel-caption">Positive <i>x</i> is to the right. The dashed line marks equilibrium.</p>
+        </section>
+      </div>
+      <p class="page-note">An unforced mass–spring system, measured from equilibrium. Both views use the exact solution of <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>kx</i> = 0</span>.</p>
+    </div>
+  </main>
+  <noscript><p class="noscript-message">Enable JavaScript to use the simulator.</p></noscript>
+</body>
+</html>

@@ -47,6 +47,45 @@ function info([a, b, c, d]) {
   return { t, det, disc, kind, fmt };
 }
 
+
+/* Brief teaching guide for the current matrix, including custom entries. */
+function portraitExplanation(A, meta, eig) {
+  const {kind, t, fmt} = meta;
+  const values = eig
+    ? 'The current eigenvalues are ' + fmt(eig[0]) + ' and ' + fmt(eig[1]) + '. '
+    : 'The current eigenvalues are ' + fmt(t / 2) + ' ± ' + fmt(Math.sqrt(-meta.disc) / 2) + 'i. ';
+  const stability = t < 0
+    ? 'In this example, the origin is asymptotically stable: trajectories approach it as time increases.'
+    : 'In this example, the origin is unstable: nonzero trajectories move away as time increases.';
+
+  switch (kind) {
+    case 'Stable node':
+    case 'Unstable node':
+      return 'Nodes with distinct eigenvalues occur when both eigenvalues are real and have the same sign. Negative eigenvalues give a stable node; positive eigenvalues give an unstable node. ' + values + stability;
+    case 'Saddle':
+      return 'Saddles occur when the eigenvalues are real and have opposite signs. Solutions approach the origin along the eigendirection for the negative eigenvalue and move away along the eigendirection for the positive eigenvalue. Every saddle is unstable. ' + values;
+    case 'Center':
+      return 'Centers occur when the eigenvalues are a nonzero purely imaginary conjugate pair. Nonzero trajectories form closed ellipses around the origin. The origin is stable, but not asymptotically stable: nearby solutions stay nearby without approaching it. ' + values;
+    case 'Stable spiral':
+    case 'Unstable spiral':
+      return 'Spirals occur when the eigenvalues are a complex conjugate pair with nonzero real part. A negative real part gives an inward, stable spiral; a positive real part gives an outward, unstable spiral. ' + values + stability;
+    case 'Star':
+      return 'Star nodes occur when there is a repeated nonzero real eigenvalue and two independent eigenvectors. Every direction is an eigendirection, so trajectories lie on straight rays. A negative eigenvalue gives a stable star; a positive eigenvalue gives an unstable star. ' + values + stability;
+    case 'Degenerate node':
+      return 'Degenerate nodes occur when there is a repeated nonzero real eigenvalue but only one independent eigenvector. One line is an eigendirection; other trajectories curve and become tangent to that line near the origin. A negative eigenvalue gives a stable node; a positive eigenvalue gives an unstable node. ' + values + stability;
+    case 'Entire plane of equilibria':
+      return 'For the zero matrix, both eigenvalues are zero and every point is an equilibrium. All solutions remain at their initial points. Each equilibrium is stable, but not asymptotically stable.';
+    case 'Line of equilibria':
+      if (Math.abs(t) < 1e-10) {
+        return 'This nonzero matrix has two zero eigenvalues and a line of equilibrium points given by Ax = 0. Other trajectories are straight lines parallel to that line and drift along it. Individual equilibria are unstable. ' + values;
+      }
+      return 'One zero eigenvalue and one nonzero eigenvalue give a line of equilibria, Ax = 0. The sign of the nonzero eigenvalue determines whether trajectories approach or move away from this line. ' + values +
+        (t < 0 ? 'Here trajectories approach the line. Each equilibrium is stable, but not asymptotically stable, since nearby solutions can approach a different point on the line.' : 'Here trajectories move away from the line, so its equilibria are unstable.');
+    default:
+      return values;
+  }
+}
+
 /* ------------------------------------------------------------------ *
  * Main draw: grid, eigendirections, direction field, trajectories
  * ------------------------------------------------------------------ */
@@ -55,6 +94,7 @@ function draw() {
   const A = matrix();
   if (A.some(x => !Number.isFinite(x) || Math.abs(x) > 1e6)) {
     scene = undefined;
+    $('portrait-help').textContent = 'Enter a valid matrix to see its eigenvalue conditions and phase-portrait behavior.';
     $('error').textContent = 'Enter four finite matrix entries between −1,000,000 and 1,000,000.';
     return;
   }
@@ -151,6 +191,8 @@ function draw() {
   $('eig').textContent = eig
     ? 'λ₁ = ' + meta.fmt(eig[0]) + '     λ₂ = ' + meta.fmt(eig[1])
     : 'λ = ' + meta.fmt(meta.t / 2) + ' ± ' + meta.fmt(Math.sqrt(-meta.disc) / 2) + 'i';
+
+  $('portrait-help').textContent = portraitExplanation(A, meta, eig);
 
   // Everything below is clipped to the plot area
   ctx.save();

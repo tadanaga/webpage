@@ -8,7 +8,7 @@ permalink: /tools/spring/
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#285b4b">
-  <meta name="description" content="Explore undamped, underdamped, critically damped, and overdamped spring motion. Adjust the physical parameters and watch a synchronized position–time plot and horizontal mass–spring animation.">
+  <meta name="description" content="Explore free and forced spring motion, resonance, and beats. Adjust the mass, damping, stiffness, and sinusoidal force while watching a synchronized position–time plot and mass–spring animation.">
   <title>Spring Oscillation Simulator</title>
   <link rel="canonical" href="{{ '/tools/spring/' | absolute_url }}">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -25,8 +25,8 @@ permalink: /tools/spring/
       </nav>
       <p class="eyebrow">MOTION · SPRINGS · DIFFERENTIAL EQUATIONS</p>
       <h1>Spring Oscillation Simulator</h1>
-      <p class="intro">One motion, two perspectives. Explore how mass, damping, and stiffness shape a spring’s motion.</p>
-      <p class="equation" aria-label="m x double prime plus gamma x prime plus k x equals zero"><i>m</i><i>x</i>″ + <i>γ</i><i>x</i>′ + <i>k</i><i>x</i> = 0</p>
+      <p class="intro">One motion, two perspectives. Explore how damping and a periodic force shape a spring’s motion.</p>
+      <p class="equation" aria-label="m x double prime plus gamma x prime plus k x equals A cosine omega t"><i>m</i><i>x</i>″ + <i>γ</i><i>x</i>′ + <i>k</i><i>x</i> = <i>A</i> cos(<i>ωt</i>)</p>
     </div>
   </header>
 
@@ -37,20 +37,31 @@ permalink: /tools/spring/
         <label for="preset">Try a sample</label>
         <select id="preset">
           <option value="undamped">Undamped</option>
-          <option value="underdamped" selected>Underdamped</option>
+          <option value="underdamped">Underdamped</option>
           <option value="critical">Critically damped</option>
           <option value="overdamped">Overdamped</option>
+          <option value="forced" selected>Forced oscillation</option>
+          <option value="resonance">Undamped resonance</option>
+          <option value="beats">Beats</option>
           <option value="custom" disabled>Custom parameters</option>
         </select>
-        <p id="preset-description" class="sample-description">Oscillations gradually settle back to equilibrium.</p>
+        <p id="preset-description" class="sample-description">A periodic force drives the mass. Watch the force and motion fall out of step.</p>
 
         <div class="parameter-grid">
           <div class="field"><label for="mass">Mass <i>m</i> <span>(kg)</span></label><input id="mass" name="mass" type="number" min="0.1" max="100" step="0.1" value="1" inputmode="decimal" required></div>
           <div class="field"><label for="gamma">Damping <i>γ</i> <span>(N·s/m)</span></label><input id="gamma" name="gamma" type="number" min="0" max="100" step="0.1" value="0.6" inputmode="decimal" required></div>
           <div class="field field-wide"><label for="stiffness">Spring constant <i>k</i> <span>(N/m)</span></label><input id="stiffness" name="stiffness" type="number" min="0.1" max="100" step="0.1" value="4" inputmode="decimal" required></div>
-          <div class="field"><label for="position">Initial <i>x</i> <span>(m)</span></label><input id="position" name="position" type="number" min="-10" max="10" step="0.1" value="1" inputmode="decimal" required></div>
+          <div class="field"><label for="position">Initial <i>x</i> <span>(m)</span></label><input id="position" name="position" type="number" min="-10" max="10" step="0.1" value="0" inputmode="decimal" required></div>
           <div class="field"><label for="velocity">Initial <i>x</i>′ <span>(m/s)</span></label><input id="velocity" name="velocity" type="number" min="-20" max="20" step="0.1" value="0" inputmode="decimal" required></div>
-          <div class="field field-wide"><label for="duration">Duration <span>(s)</span></label><input id="duration" name="duration" type="number" min="0.1" max="120" step="0.1" value="15" inputmode="decimal" required></div>
+          <div class="field field-wide"><label for="duration">Duration <span>(s)</span></label><input id="duration" name="duration" type="number" min="0.1" max="120" step="0.1" value="20" inputmode="decimal" required></div>
+        </div>
+        <div class="forcing-fields">
+          <h3>External force <span class="math"><i>F</i>(<i>t</i>) = <i>A</i> cos(<i>ωt</i>)</span></h3>
+          <div class="parameter-grid">
+            <div class="field"><label for="amplitude">Amplitude <i>A</i> <span>(N)</span></label><input id="amplitude" name="amplitude" type="number" min="0" max="100" step="0.1" value="1" inputmode="decimal" required></div>
+            <div class="field"><label for="forcing-frequency">Frequency <i>ω</i> <span>(rad/s)</span></label><input id="forcing-frequency" name="forcing-frequency" type="number" min="0" max="50" step="0.1" value="1.5" inputmode="decimal" required></div>
+          </div>
+          <p class="force-help">Set <i>A</i> = 0 for free motion. The natural frequency is <i>ω</i><sub>0</sub> = √(<i>k/m</i>).</p>
         </div>
         <button type="submit" class="button primary apply-button">Apply and restart</button>
         <p id="form-message" class="form-message" role="status">Parameters are up to date.</p>
@@ -70,7 +81,7 @@ permalink: /tools/spring/
 
     <div class="simulation-area">
       <section class="card playback-card" aria-labelledby="playback-title">
-        <div class="playback-heading"><h2 id="playback-title" class="control-heading">Animation controls</h2><span id="regime" class="regime">Underdamped</span></div>
+        <div class="playback-heading"><h2 id="playback-title" class="control-heading">Animation controls</h2><span id="regime" class="regime">Underdamped · Forced</span></div>
         <div class="transport-row">
           <button id="play" class="button primary" type="button" title="Play or pause (Space)"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M5 3 13 8 5 13Z"/></svg><span id="play-label">Play</span></button>
           <button id="restart" class="button" type="button" title="Return to the initial state"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.1 5.5A5.3 5.3 0 1 1 3 10M3 2.5v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
@@ -78,17 +89,18 @@ permalink: /tools/spring/
           <output id="time-readout" class="time-readout" for="seek"><i>t</i> = <span id="time-value">0.00</span> <span class="unit">s</span></output>
         </div>
         <div class="timeline-heading"><label for="seek">Scrub through time</label><span id="playback-state" role="status">Ready</span></div>
-        <input id="seek" class="timeline" type="range" min="0" max="15" step="0.001" value="0" aria-label="Simulation time" aria-valuetext="0.00 seconds">
-        <div class="timeline-scale" aria-hidden="true"><span>0 s</span><span id="duration-label">15 s</span></div>
+        <input id="seek" class="timeline" type="range" min="0" max="20" step="0.001" value="0" aria-label="Simulation time" aria-valuetext="0.00 seconds">
+        <div class="timeline-scale" aria-hidden="true"><span>0 s</span><span id="duration-label">20 s</span></div>
         <div class="display-options">
           <label class="check"><input id="reveal" type="checkbox">Reveal curve as the spring moves</label>
           <label class="check"><input id="show-grid" type="checkbox" checked>Show grid</label>
           <label class="check"><input id="loop" type="checkbox">Loop</label>
         </div>
         <div class="current-state">
-          <span><span class="state-symbol"><i>x</i></span><output id="position-readout">1.000</output><span class="unit">m</span></span>
+          <span><span class="state-symbol"><i>x</i></span><output id="position-readout">0.000</output><span class="unit">m</span></span>
           <span><span class="state-symbol"><i>x</i>′</span><output id="velocity-readout">0.000</output><span class="unit">m/s</span></span>
-          <p id="regime-description">Oscillations with a decaying amplitude.</p>
+          <span class="force-state"><span class="state-symbol"><i>F</i></span><output id="force-readout">1.000</output><span class="unit">N</span></span>
+          <p id="regime-description">The force and displacement can be out of phase.</p>
         </div>
       </section>
 
@@ -114,11 +126,12 @@ permalink: /tools/spring/
           <div class="panel-heading"><h2 id="spring-title">Spring motion</h2><span class="mini-label">Horizontal motion</span></div>
           <svg id="spring" viewBox="0 0 600 320" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
             <title id="spring-svg-title">Animated horizontal mass–spring system</title>
-            <desc id="spring-svg-desc">A mass slides left and right, attached to a spring and damper on a fixed wall. The dashed line marks its equilibrium position.</desc>
+            <desc id="spring-svg-desc">A mass slides left and right, attached to a spring and damper on a fixed wall. A purple force arrow points right for positive force, left for negative force, and vanishes at zero force. The dashed line marks equilibrium.</desc>
             <defs>
               <pattern id="wall-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0M-2 2 2-2M6 10 10 6" stroke="#bcc6bf" stroke-width="1"/></pattern>
               <linearGradient id="mass-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b7a65"/><stop offset="1" stop-color="#245644"/></linearGradient>
               <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7ded8"/><stop offset="1" stop-color="#f3f5f2"/></linearGradient>
+              <marker id="force-arrowhead" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#8657a6"/></marker>
             </defs>
             <text x="340" y="49" class="diagram-label" text-anchor="middle">Equilibrium</text>
             <line x1="340" x2="340" y1="62" y2="246" class="equilibrium-line"/>
@@ -129,7 +142,7 @@ permalink: /tools/spring/
             <path id="spring-coil" d="" fill="none" stroke="#3a6b59" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
             <g id="damper" stroke="#889b8e" stroke-width="2" fill="none"><path id="damper-left"/><path id="damper-right"/></g>
             <text x="92" y="126" class="diagram-label math">k</text><text x="92" y="207" class="diagram-label math">γ</text>
-            <g id="mass-group" transform="translate(468 0)">
+            <g id="mass-group" transform="translate(340 0)">
               <ellipse cx="0" cy="222" rx="47" ry="5" fill="#284e3c" opacity="0.08"/>
               <circle cx="-23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/><circle cx="23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/>
               <rect x="-38" y="131" width="76" height="76" rx="11" fill="url(#mass-fill)"/>
@@ -138,13 +151,18 @@ permalink: /tools/spring/
               <text id="mass-label" x="0" y="177" text-anchor="middle" fill="#fff" class="mass-label">m</text>
               <circle cx="0" cy="240" r="4.5" class="tracking-dot"/>
             </g>
+            <g id="forcing-visual">
+              <line id="force-connector" x1="340" x2="340" y1="108" y2="131" stroke="#8657a6" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+              <line id="force-arrow" x1="340" x2="412" y1="104" y2="104" stroke="#8657a6" stroke-width="3" stroke-linecap="round" marker-end="url(#force-arrowhead)"/>
+              <text id="force-symbol" x="376" y="89" text-anchor="middle" class="diagram-label force-symbol">F(t)</text>
+            </g>
             <g id="displacement-axis"></g>
             <text x="340" y="309" text-anchor="middle" class="axis-title">Displacement x (m)</text>
           </svg>
-          <p class="panel-caption">Positive <i>x</i> is to the right. The dashed line marks equilibrium.</p>
+          <p class="panel-caption">Positive <i>x</i> is to the right. The dashed line marks equilibrium.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> applied force, with its length scaled to <i>A</i>.</span></p>
         </section>
       </div>
-      <p class="page-note">An unforced mass–spring system, measured from equilibrium. Both views use the exact solution of <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>kx</i> = 0</span>.</p>
+      <p class="page-note">Position is measured from equilibrium. Both views use the exact solution of <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>kx</i> = <i>A</i> cos(<i>ωt</i>)</span>. The animation’s displacement scale fits the complete time interval.</p>
     </div>
   </main>
   <noscript><p class="noscript-message">Enable JavaScript to use the simulator.</p></noscript>

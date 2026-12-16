@@ -36,7 +36,7 @@ Interactive resources and historical references for exploring mathematical ideas
     <div class="tool-resource__body">
       <span class="tool-resource__eyebrow">Differential equations · Interactive visualization</span>
       <h2 class="tool-resource__title">Spring Oscillation Simulator</h2>
-      <p>Explore the mass–spring equation mx″ + γx′ + kx = 0. Compare undamped, underdamped, critically damped, and overdamped motion, adjust the initial conditions, and watch a position-versus-time plot and horizontal spring animation move together.</p>
+      <p>Explore free and forced mass–spring motion with a sinusoidal force A cos(ωt). Compare damping, resonance, and beats, adjust the initial conditions, and watch the force arrow, position-versus-time plot, and spring animation move together.</p>
     </div>
     <div class="tool-resource__action">
       <a href="{{ '/tools/spring/' | relative_url }}" aria-label="Open the spring oscillation simulator">Open spring simulator <span aria-hidden="true">↗</span></a>
@@ -66,4 +66,3 @@ Interactive resources and historical references for exploring mathematical ideas
   </article>
   <article class="tool-resource"><div class="tool-resource__body"><span class="tool-resource__eyebrow">Differential equations · Interactive simulation</span><h2 class="tool-resource__title">Pendulum Simulator</h2><p>Watch pendulum motion, phase-plane trajectories, and angle-versus-time plots move together. Compare undamped, damped, critical, overdamped, and rotating motions.</p></div><div class="tool-resource__action"><a href="{{ '/tools/pendulum/' | relative_url }}">Open pendulum simulator <span aria-hidden="true">↗</span></a></div></article>
 </div>
-

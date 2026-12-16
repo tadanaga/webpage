@@ -2,10 +2,13 @@ import{createOscillator}from'./physics.mjs';
 
 const $=id=>document.getElementById(id);
 const presets={
-  undamped:{m:1,gamma:0,k:4,x0:1,v0:0,duration:15,description:'A steady oscillation with no loss of amplitude.'},
-  underdamped:{m:1,gamma:.6,k:4,x0:1,v0:0,duration:15,description:'Oscillations gradually settle back to equilibrium.'},
-  critical:{m:1,gamma:4,k:4,x0:1,v0:0,duration:15,description:'Returns to equilibrium without repeated oscillations at the critical damping threshold.'},
-  overdamped:{m:1,gamma:7,k:4,x0:1,v0:0,duration:15,description:'Stronger damping gives a slower return to equilibrium.'}
+  undamped:{m:1,gamma:0,k:4,x0:1,v0:0,A:0,omega:2,duration:15,description:'A steady oscillation with no loss of amplitude.'},
+  underdamped:{m:1,gamma:.6,k:4,x0:1,v0:0,A:0,omega:2,duration:15,description:'Oscillations gradually settle back to equilibrium.'},
+  critical:{m:1,gamma:4,k:4,x0:1,v0:0,A:0,omega:2,duration:15,description:'Returns to equilibrium without repeated oscillations at the critical damping threshold.'},
+  overdamped:{m:1,gamma:7,k:4,x0:1,v0:0,A:0,omega:2,duration:15,description:'Stronger damping gives a slower return to equilibrium.'},
+  forced:{m:1,gamma:.6,k:4,x0:0,v0:0,A:1,omega:1.5,duration:20,description:'A periodic force drives the mass. Watch the force and motion fall out of step.'},
+  resonance:{m:1,gamma:0,k:4,x0:0,v0:0,A:1,omega:2,duration:20,description:'With no damping and ω = ω₀, resonance produces growing oscillations.'},
+  beats:{m:1,gamma:0,k:4,x0:0,v0:0,A:1,omega:1.8,duration:40,description:'Nearby forcing and natural frequencies produce alternating large and small oscillations.'}
 };
 const regimes={
   undamped:{label:'Undamped',description:'A constant amplitude, with no damping.'},
@@ -19,10 +22,12 @@ const fields=[
   {id:'stiffness',key:'k',label:'Spring constant k',min:.1,max:100},
   {id:'position',key:'x0',label:'Initial position',min:-10,max:10},
   {id:'velocity',key:'v0',label:'Initial velocity',min:-20,max:20},
+  {id:'amplitude',key:'A',label:'Forcing amplitude A',min:0,max:100},
+  {id:'forcing-frequency',key:'omega',label:'Forcing frequency ω',min:0,max:50},
   {id:'duration',key:'duration',label:'Duration',min:.1,max:120}
 ];
 const chart={left:96,top:22,width:484,height:244};
-let settings={...presets.underdamped},model=createOscillator(settings),time=0,running=false,lastFrame=null,frameId=null,lastTextUpdate=-Infinity,yLimit=1.5,animationExtent=1.25;
+let settings={...presets.forced},model=createOscillator(settings),time=0,running=false,lastFrame=null,frameId=null,lastTextUpdate=-Infinity,yLimit=1.5,animationExtent=1.25;
 const format=(value,digits=3)=>{if(Math.abs(value)<.5*10**-digits)value=0;return value.toFixed(digits);};
 const compact=value=>Number(value.toPrecision(4)).toString();
 const element=(tag,attrs={},content)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[key,value]of Object.entries(attrs))node.setAttribute(key,value);if(content!==undefined)node.textContent=content;return node;};
@@ -32,7 +37,7 @@ const py=x=>chart.top+chart.height*(1-x/yLimit)/2;
 function niceStep(raw){const power=10**Math.floor(Math.log10(raw));const normalized=raw/power;return(normalized<=1?1:normalized<=2?2:normalized<=2.5?2.5:normalized<=5?5:10)*power;}
 
 function prepareViews(){
-  const sampleCount=Math.max(1200,Math.min(24000,Math.ceil(settings.duration*model.omega0*40/(2*Math.PI))));
+  const sampleCount=Math.max(1200,Math.min(24000,Math.ceil(settings.duration*Math.max(model.omega0,settings.A>0?settings.omega:0)*40/(2*Math.PI))));
   const samples=Array.from({length:sampleCount+1},(_,i)=>{const t=i*settings.duration/sampleCount;return{t,...model.at(t)};});
   let maxPosition=0;
   for(const point of samples)maxPosition=Math.max(maxPosition,Math.abs(point.x));
@@ -55,7 +60,7 @@ function prepareViews(){
     labels.append(element('text',{x,y:289,'text-anchor':'middle',class:'tick-label'},compact(t)));
   }
   axes.append(element('line',{x1:chart.left,x2:580,y1:266,y2:266,class:'axis-line'}),element('line',{x1:chart.left,x2:chart.left,y1:22,y2:266,class:'axis-line'}),element('line',{x1:chart.left,x2:580,y1:py(0),y2:py(0),class:'zero-line'}));
-  animationExtent=Math.max(1,1.25*Math.hypot(settings.x0,settings.v0/model.omega0));
+  animationExtent=Math.max(1,1.25*(settings.A>0?maxPosition:Math.hypot(settings.x0,settings.v0/model.omega0)));
   const axis=$('displacement-axis');axis.replaceChildren();
   axis.append(element('line',{x1:180,x2:500,y1:254,y2:254,stroke:'#d3dcd1','stroke-width':1}));
   for(const sign of[-1,0,1]){
@@ -68,6 +73,7 @@ function updateText(state){
   $('time-value').textContent=format(time,2);
   $('position-readout').textContent=format(state.x);
   $('velocity-readout').textContent=format(state.v);
+  $('force-readout').textContent=format(model.force(time));
   $('seek').setAttribute('aria-valuetext',`${format(time,2)} seconds`);
 }
 
@@ -100,6 +106,13 @@ function render(forceText=false){
   $('damper-left').setAttribute('d',`M67 193H${damperStart}M${damperEnd} 185H${damperStart}V201H${damperEnd}`);
   $('damper-right').setAttribute('d',`M${piston} 187V199M${piston} 193H${end}`);
   $('damper').setAttribute('opacity',settings.gamma===0?'0.22':'1');
+  if(settings.A>0){
+    const force=model.force(time),arrowLength=72*force/settings.A;
+    $('force-arrow').setAttribute('x1',center);$('force-arrow').setAttribute('x2',center+arrowLength);
+    $('force-arrow').setAttribute('visibility',Math.abs(arrowLength)<.01?'hidden':'visible');
+    $('force-connector').setAttribute('x1',center);$('force-connector').setAttribute('x2',center);
+    $('force-symbol').setAttribute('x',center+arrowLength/2);
+  }
   const now=performance.now();if(forceText||now-lastTextUpdate>75){updateText(state);lastTextUpdate=now;}
 }
 
@@ -128,7 +141,9 @@ function advance(timestamp){
 function applyParameters(values){
   setRunning(false);settings={...values};model=createOscillator(settings);time=0;
   $('seek').max=settings.duration;$('duration-label').textContent=`${compact(settings.duration)} s`;
-  $('regime').textContent=regimes[model.regime].label;$('regime-description').textContent=regimes[model.regime].description;
+  $('regime').textContent=regimes[model.regime].label+(settings.A>0?' · Forced':'');
+  $('regime-description').textContent=settings.A>0?(model.gamma===0&&Math.abs(settings.omega-model.omega0)<1e-10*model.omega0?'Resonance: oscillations grow with time.':'The force and displacement can be out of phase.'):regimes[model.regime].description;
+  $('forcing-visual').toggleAttribute('hidden',settings.A===0);$('force-caption').toggleAttribute('hidden',settings.A===0);
   $('critical-value').textContent=`${compact(model.criticalDamping)} N·s/m`;
   $('ratio-value').textContent=format(model.zeta,3);$('frequency-value').textContent=`${compact(model.omega0)} rad/s`;
   $('mass-label').textContent='m';$('mass-group').setAttribute('aria-label',`Mass ${compact(settings.m)} kilograms`);
@@ -148,7 +163,7 @@ $('parameter-form').addEventListener('submit',event=>{
 });
 
 fields.forEach(field=>$(field.id).addEventListener('input',()=>{
-  $('preset').value='custom';$('preset-description').textContent='Your own mass, damping, stiffness, and initial conditions.';
+  $('preset').value='custom';$('preset-description').textContent='Your own spring parameters, initial conditions, and external force.';
   $('form-message').textContent='Changes ready. Apply to restart.';$('form-message').classList.add('pending');
 }));
 $('preset').addEventListener('change',()=>{

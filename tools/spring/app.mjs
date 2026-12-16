@@ -1,4 +1,4 @@
-import{createOscillator}from'./physics.mjs';
+import{createOscillator}from'./physics.mjs?v=forcing-1';
 
 const $=id=>document.getElementById(id);
 const presets={

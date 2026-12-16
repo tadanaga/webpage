@@ -12,8 +12,8 @@ permalink: /tools/spring/
   <title>Spring Oscillation Simulator</title>
   <link rel="canonical" href="{{ '/tools/spring/' | absolute_url }}">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=forcing-1">
-  <script type="module" src="./app.mjs?v=forcing-1"></script>
+  <link rel="stylesheet" href="./styles.css?v=piston-1">
+  <script type="module" src="./app.mjs?v=piston-1"></script>
 </head>
 <body>
   <header class="page-header">
@@ -25,7 +25,7 @@ permalink: /tools/spring/
       </nav>
       <p class="eyebrow">MOTION · SPRINGS · DIFFERENTIAL EQUATIONS</p>
       <h1>Spring Oscillation Simulator</h1>
-      <p class="intro">One motion, two perspectives. Explore how damping and a periodic force shape a spring’s motion.</p>
+      <p class="intro">One motion, two perspectives. Explore how damping and a moving piston drive a spring.</p>
       <p class="equation" aria-label="m x double prime plus gamma x prime plus k x equals A cosine omega t"><i>m</i><i>x</i>″ + <i>γ</i><i>x</i>′ + <i>k</i><i>x</i> = <i>A</i> cos(<i>ωt</i>)</p>
     </div>
   </header>
@@ -45,7 +45,7 @@ permalink: /tools/spring/
           <option value="beats">Beats</option>
           <option value="custom" disabled>Custom parameters</option>
         </select>
-        <p id="preset-description" class="sample-description">A periodic force drives the mass. Watch the force and motion fall out of step.</p>
+        <p id="preset-description" class="sample-description">A moving piston drives the spring. Watch the piston and the mass fall out of step.</p>
 
         <div class="parameter-grid">
           <div class="field"><label for="mass">Mass <i>m</i> <span>(kg)</span></label><input id="mass" name="mass" type="number" min="0.1" max="100" step="0.1" value="1" inputmode="decimal" required></div>
@@ -56,12 +56,12 @@ permalink: /tools/spring/
           <div class="field field-wide"><label for="duration">Duration <span>(s)</span></label><input id="duration" name="duration" type="number" min="0.1" max="120" step="0.1" value="20" inputmode="decimal" required></div>
         </div>
         <div class="forcing-fields">
-          <h3>External force <span class="math"><i>F</i>(<i>t</i>) = <i>A</i> cos(<i>ωt</i>)</span></h3>
+          <h3>Piston drive <span class="math"><i>F</i>(<i>t</i>) = <i>ky</i><sub>p</sub>(<i>t</i>) = <i>A</i> cos(<i>ωt</i>)</span></h3>
           <div class="parameter-grid">
             <div class="field"><label for="amplitude">Amplitude <i>A</i> <span>(N)</span></label><input id="amplitude" name="amplitude" type="number" min="0" max="100" step="0.1" value="1" inputmode="decimal" required></div>
             <div class="field"><label for="forcing-frequency">Frequency <i>ω</i> <span>(rad/s)</span></label><input id="forcing-frequency" name="forcing-frequency" type="number" min="0" max="50" step="0.1" value="1.5" inputmode="decimal" required></div>
           </div>
-          <p class="force-help">Set <i>A</i> = 0 for free motion. The natural frequency is <i>ω</i><sub>0</sub> = √(<i>k/m</i>).</p>
+          <p class="force-help">Piston stroke amplitude <i>A/k</i>: <output id="piston-amplitude">0.25</output> m. Set <i>A</i> = 0 for a stationary piston.</p>
         </div>
         <button type="submit" class="button primary apply-button">Apply and restart</button>
         <p id="form-message" class="form-message" role="status">Parameters are up to date.</p>
@@ -99,8 +99,9 @@ permalink: /tools/spring/
         <div class="current-state">
           <span><span class="state-symbol"><i>x</i></span><output id="position-readout">0.000</output><span class="unit">m</span></span>
           <span><span class="state-symbol"><i>x</i>′</span><output id="velocity-readout">0.000</output><span class="unit">m/s</span></span>
-          <span class="force-state"><span class="state-symbol"><i>F</i></span><output id="force-readout">1.000</output><span class="unit">N</span></span>
-          <p id="regime-description">The force and displacement can be out of phase.</p>
+          <span class="force-state" title="Equivalent spring forcing F = k y_p"><span class="state-symbol"><i>F</i></span><output id="force-readout">1.000</output><span class="unit">N</span></span>
+          <span class="piston-state"><span class="state-symbol"><i>y</i><sub>p</sub></span><output id="piston-readout">0.250</output><span class="unit">m</span></span>
+          <p id="regime-description">The piston and mass can be out of phase.</p>
         </div>
       </section>
 
@@ -125,24 +126,30 @@ permalink: /tools/spring/
         <section class="card visual-card" aria-labelledby="spring-title">
           <div class="panel-heading"><h2 id="spring-title">Spring motion</h2><span class="mini-label">Horizontal motion</span></div>
           <svg id="spring" viewBox="0 0 600 320" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
-            <title id="spring-svg-title">Animated horizontal mass–spring system</title>
-            <desc id="spring-svg-desc">A mass slides left and right, attached to a spring and damper on a fixed wall. A purple force arrow points right for positive force, left for negative force, and vanishes at zero force. The dashed line marks equilibrium.</desc>
+            <title id="spring-svg-title">Animated piston-driven mass–spring system</title>
+            <desc id="spring-svg-desc">A piston moves the left spring attachment, driving a mass that slides left and right. The damper is anchored to the fixed base. The purple indicator shows piston displacement. The dashed line marks the mass's equilibrium position.</desc>
             <defs>
-              <pattern id="wall-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0M-2 2 2-2M6 10 10 6" stroke="#bcc6bf" stroke-width="1"/></pattern>
               <linearGradient id="mass-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b7a65"/><stop offset="1" stop-color="#245644"/></linearGradient>
               <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7ded8"/><stop offset="1" stop-color="#f3f5f2"/></linearGradient>
               <marker id="force-arrowhead" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#8657a6"/></marker>
             </defs>
-            <text x="340" y="49" class="diagram-label" text-anchor="middle">Equilibrium</text>
-            <line x1="340" x2="340" y1="62" y2="246" class="equilibrium-line"/>
-            <rect x="46" y="84" width="20" height="142" fill="url(#wall-hatch)"/>
-            <line x1="67" x2="67" y1="84" y2="226" stroke="#788d80" stroke-width="3"/>
-            <rect x="46" y="222" width="515" height="8" rx="3" fill="url(#rail-fill)"/>
-            <line x1="46" x2="561" y1="222" y2="222" stroke="#a7b6ac" stroke-width="1.5"/>
-            <path id="spring-coil" d="" fill="none" stroke="#3a6b59" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-            <g id="damper" stroke="#889b8e" stroke-width="2" fill="none"><path id="damper-left"/><path id="damper-right"/></g>
-            <text x="92" y="126" class="diagram-label math">k</text><text x="92" y="207" class="diagram-label math">γ</text>
-            <g id="mass-group" transform="translate(340 0)">
+            <text x="370" y="49" class="diagram-label" text-anchor="middle">Equilibrium</text>
+            <line x1="370" x2="370" y1="62" y2="246" class="equilibrium-line"/>
+            <text x="49" y="104" class="diagram-label" text-anchor="middle">Piston</text>
+            <line x1="112" x2="112" y1="106" y2="228" stroke="#c6b49a" stroke-width="1" stroke-dasharray="3 4"/>
+            <rect x="28" y="120" width="42" height="102" rx="3" fill="#d8dfd8" stroke="#8da092" stroke-width="1.5"/>
+            <path d="M34 126V216" stroke="#eef2ed" stroke-width="2"/>
+            <rect id="piston-rod" x="70" y="150" width="65" height="12" rx="2" fill="#b7874e"/>
+            <g id="piston-face" transform="translate(140 0)">
+              <rect x="-5" y="111" width="10" height="111" rx="1" fill="#c89456" stroke="#a8753b" stroke-width="1.2"/>
+              <line x1="4" x2="4" y1="114" y2="219" stroke="#e5bf88" stroke-width="1"/>
+            </g>
+            <rect x="20" y="222" width="541" height="8" rx="3" fill="url(#rail-fill)"/>
+            <line x1="20" x2="561" y1="222" y2="222" stroke="#a7b6ac" stroke-width="1.5"/>
+            <path id="spring-coil" d="" fill="none" stroke="#3a6b59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+            <g id="damper" stroke="#889b8e" stroke-width="2" fill="none"><path d="M170 187V222M163 222H177"/><path id="damper-left"/><path id="damper-right"/></g>
+            <text x="212" y="126" class="diagram-label math">k</text><text x="181" y="212" class="diagram-label math">γ</text>
+            <g id="mass-group" transform="translate(370 0)">
               <ellipse cx="0" cy="222" rx="47" ry="5" fill="#284e3c" opacity="0.08"/>
               <circle cx="-23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/><circle cx="23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/>
               <rect x="-38" y="131" width="76" height="76" rx="11" fill="url(#mass-fill)"/>
@@ -152,17 +159,17 @@ permalink: /tools/spring/
               <circle cx="0" cy="240" r="4.5" class="tracking-dot"/>
             </g>
             <g id="forcing-visual">
-              <line id="force-connector" x1="340" x2="340" y1="108" y2="131" stroke="#8657a6" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
-              <line id="force-arrow" x1="340" x2="412" y1="104" y2="104" stroke="#8657a6" stroke-width="3" stroke-linecap="round" marker-end="url(#force-arrowhead)"/>
-              <text id="force-symbol" x="376" y="89" text-anchor="middle" class="diagram-label force-symbol">F(t)</text>
+              <line id="force-connector" x1="140" x2="140" y1="98" y2="111" stroke="#8657a6" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+              <line id="force-arrow" x1="112" x2="140" y1="94" y2="94" stroke="#8657a6" stroke-width="2" stroke-linecap="round" marker-end="url(#force-arrowhead)"/>
+              <text id="force-symbol" x="126" y="78" text-anchor="middle" class="diagram-label force-symbol">yₚ(t)</text>
             </g>
             <g id="displacement-axis"></g>
-            <text x="340" y="309" text-anchor="middle" class="axis-title">Displacement x (m)</text>
+            <text x="370" y="309" text-anchor="middle" class="axis-title">Mass displacement x (m)</text>
           </svg>
-          <p class="panel-caption">Positive <i>x</i> is to the right. The dashed line marks equilibrium.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> applied force, with its length scaled to <i>A</i>.</span></p>
+          <p class="panel-caption">The spring follows the piston face; the damper is fixed to the base.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> piston displacement <i>y</i><sub>p</sub>(<i>t</i>).</span></p>
         </section>
       </div>
-      <p class="page-note">Position is measured from equilibrium. Both views use the exact solution of <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>kx</i> = <i>A</i> cos(<i>ωt</i>)</span>. The animation’s displacement scale fits the complete time interval.</p>
+      <p class="page-note">The piston moves as <span class="math"><i>y</i><sub>p</sub>(<i>t</i>) = (<i>A/k</i>) cos(<i>ωt</i>)</span>, giving <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>k</i>(<i>x</i> − <i>y</i><sub>p</sub>) = 0</span>. Both views use the exact solution. Piston and mass motion share the same displacement scale.</p>
     </div>
   </main>
   <noscript><p class="noscript-message">Enable JavaScript to use the simulator.</p></noscript>

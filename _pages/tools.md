@@ -36,7 +36,7 @@ Interactive resources and historical references for exploring mathematical ideas
     <div class="tool-resource__body">
       <span class="tool-resource__eyebrow">Differential equations · Interactive visualization</span>
       <h2 class="tool-resource__title">Spring Oscillation Simulator</h2>
-      <p>Explore free and forced mass–spring motion with a sinusoidal force A cos(ωt). Compare damping, resonance, and beats, adjust the initial conditions, and watch the force arrow, position-versus-time plot, and spring animation move together.</p>
+      <p>Explore free and forced mass–spring motion with a sinusoidal force A cos(ωt). Compare damping, resonance, and beats, adjust the initial conditions, and watch the driving piston, position-versus-time plot, and spring animation move together.</p>
     </div>
     <div class="tool-resource__action">
       <a href="{{ '/tools/spring/' | relative_url }}" aria-label="Open the spring oscillation simulator">Open spring simulator <span aria-hidden="true">↗</span></a>

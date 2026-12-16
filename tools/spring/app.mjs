@@ -6,7 +6,7 @@ const presets={
   underdamped:{m:1,gamma:.6,k:4,x0:1,v0:0,A:0,omega:2,duration:15,description:'Oscillations gradually settle back to equilibrium.'},
   critical:{m:1,gamma:4,k:4,x0:1,v0:0,A:0,omega:2,duration:15,description:'Returns to equilibrium without repeated oscillations at the critical damping threshold.'},
   overdamped:{m:1,gamma:7,k:4,x0:1,v0:0,A:0,omega:2,duration:15,description:'Stronger damping gives a slower return to equilibrium.'},
-  forced:{m:1,gamma:.6,k:4,x0:0,v0:0,A:1,omega:1.5,duration:20,description:'A periodic force drives the mass. Watch the force and motion fall out of step.'},
+  forced:{m:1,gamma:.6,k:4,x0:0,v0:0,A:1,omega:1.5,duration:20,description:'A moving piston drives the spring. Watch the piston and the mass fall out of step.'},
   resonance:{m:1,gamma:0,k:4,x0:0,v0:0,A:1,omega:2,duration:20,description:'With no damping and ω = ω₀, resonance produces growing oscillations.'},
   beats:{m:1,gamma:0,k:4,x0:0,v0:0,A:1,omega:1.8,duration:40,description:'Nearby forcing and natural frequencies produce alternating large and small oscillations.'}
 };
@@ -27,6 +27,7 @@ const fields=[
   {id:'duration',key:'duration',label:'Duration',min:.1,max:120}
 ];
 const chart={left:96,top:22,width:484,height:244};
+const diagram={equilibrium:370,travel:160,pistonRest:112,pistonStroke:28,housingEnd:70,damperAnchor:170};
 let settings={...presets.forced},model=createOscillator(settings),time=0,running=false,lastFrame=null,frameId=null,lastTextUpdate=-Infinity,yLimit=1.5,animationExtent=1.25;
 const format=(value,digits=3)=>{if(Math.abs(value)<.5*10**-digits)value=0;return value.toFixed(digits);};
 const compact=value=>Number(value.toPrecision(4)).toString();
@@ -60,11 +61,12 @@ function prepareViews(){
     labels.append(element('text',{x,y:289,'text-anchor':'middle',class:'tick-label'},compact(t)));
   }
   axes.append(element('line',{x1:chart.left,x2:580,y1:266,y2:266,class:'axis-line'}),element('line',{x1:chart.left,x2:chart.left,y1:22,y2:266,class:'axis-line'}),element('line',{x1:chart.left,x2:580,y1:py(0),y2:py(0),class:'zero-line'}));
-  animationExtent=Math.max(1,1.25*(settings.A>0?maxPosition:Math.hypot(settings.x0,settings.v0/model.omega0)));
+  // The mass and piston share one length scale; reserve enough room for both.
+  animationExtent=Math.max(1,1.25*(settings.A>0?maxPosition:Math.hypot(settings.x0,settings.v0/model.omega0)),diagram.travel*(settings.A/settings.k)/diagram.pistonStroke);
   const axis=$('displacement-axis');axis.replaceChildren();
-  axis.append(element('line',{x1:180,x2:500,y1:254,y2:254,stroke:'#d3dcd1','stroke-width':1}));
+  axis.append(element('line',{x1:diagram.equilibrium-diagram.travel,x2:diagram.equilibrium+diagram.travel,y1:254,y2:254,stroke:'#d3dcd1','stroke-width':1}));
   for(const sign of[-1,0,1]){
-    const x=340+sign*160;
+    const x=diagram.equilibrium+sign*diagram.travel;
     axis.append(element('line',{x1:x,x2:x,y1:249,y2:259,stroke:'#aebdaf','stroke-width':1}),element('text',{x,y:281,'text-anchor':'middle',class:'tick-label'},compact(sign*animationExtent)));
   }
 }
@@ -74,12 +76,13 @@ function updateText(state){
   $('position-readout').textContent=format(state.x);
   $('velocity-readout').textContent=format(state.v);
   $('force-readout').textContent=format(model.force(time));
+  $('piston-readout').textContent=format(model.force(time)/settings.k);
   $('seek').setAttribute('aria-valuetext',`${format(time,2)} seconds`);
 }
 
 function springPath(anchor,end,y){
-  const start=anchor+36,finish=end-18,turns=10;
-  const pitch=(finish-start)/turns,radiusX=16,radiusY=12,kappa=4*(Math.SQRT2-1)/3;
+  const start=anchor+14,finish=end-14,turns=12;
+  const pitch=(finish-start)/turns,radiusX=pitch/(2*Math.PI)+3.5,radiusY=13,kappa=4*(Math.SQRT2-1)/3;
   const quadrants=[[1,0],[0,1],[-1,0],[0,-1],[1,0]];
   let path=`M${anchor} ${y}H${start}`;
   // Advance each quarter ellipse along the spring axis to form a smooth helix.
@@ -99,19 +102,22 @@ function render(forceText=false){
   $('time-guide').setAttribute('x1',dotX);$('time-guide').setAttribute('x2',dotX);
   $('reveal-rect').setAttribute('width',$('reveal').checked?Math.max(0,dotX-chart.left):chart.width);
   $('seek').value=time;
-  const center=340+160*state.x/animationExtent,end=center-38;
+  const scale=diagram.travel/animationExtent;
+  const center=diagram.equilibrium+scale*state.x,end=center-38;
+  const stroke=scale*model.force(time)/settings.k,face=diagram.pistonRest+stroke,anchor=face+5;
   $('mass-group').setAttribute('transform',`translate(${center} 0)`);
-  $('spring-coil').setAttribute('d',springPath(67,end,153));
-  const damperStart=67+(end-67)*.42,damperEnd=67+(end-67)*.64,piston=67+(end-67)*.53;
-  $('damper-left').setAttribute('d',`M67 193H${damperStart}M${damperEnd} 185H${damperStart}V201H${damperEnd}`);
+  $('piston-face').setAttribute('transform',`translate(${face} 0)`);
+  $('piston-rod').setAttribute('width',face-5-diagram.housingEnd);
+  $('spring-coil').setAttribute('d',springPath(anchor,end,153));
+  const damperStart=diagram.damperAnchor+(end-diagram.damperAnchor)*.42,damperEnd=diagram.damperAnchor+(end-diagram.damperAnchor)*.64,piston=diagram.damperAnchor+(end-diagram.damperAnchor)*.53;
+  $('damper-left').setAttribute('d',`M${diagram.damperAnchor} 193H${damperStart}M${damperEnd} 185H${damperStart}V201H${damperEnd}`);
   $('damper-right').setAttribute('d',`M${piston} 187V199M${piston} 193H${end}`);
   $('damper').setAttribute('opacity',settings.gamma===0?'0.22':'1');
   if(settings.A>0){
-    const force=model.force(time),arrowLength=72*force/settings.A;
-    $('force-arrow').setAttribute('x1',center);$('force-arrow').setAttribute('x2',center+arrowLength);
-    $('force-arrow').setAttribute('visibility',Math.abs(arrowLength)<.01?'hidden':'visible');
-    $('force-connector').setAttribute('x1',center);$('force-connector').setAttribute('x2',center);
-    $('force-symbol').setAttribute('x',center+arrowLength/2);
+    $('force-arrow').setAttribute('x1',diagram.pistonRest);$('force-arrow').setAttribute('x2',face);
+    $('force-arrow').setAttribute('visibility',Math.abs(stroke)<.15?'hidden':'visible');
+    $('force-connector').setAttribute('x1',face);$('force-connector').setAttribute('x2',face);
+    $('force-symbol').setAttribute('x',diagram.pistonRest+stroke/2);
   }
   const now=performance.now();if(forceText||now-lastTextUpdate>75){updateText(state);lastTextUpdate=now;}
 }
@@ -142,10 +148,11 @@ function applyParameters(values){
   setRunning(false);settings={...values};model=createOscillator(settings);time=0;
   $('seek').max=settings.duration;$('duration-label').textContent=`${compact(settings.duration)} s`;
   $('regime').textContent=regimes[model.regime].label+(settings.A>0?' · Forced':'');
-  $('regime-description').textContent=settings.A>0?(model.gamma===0&&Math.abs(settings.omega-model.omega0)<1e-10*model.omega0?'Resonance: oscillations grow with time.':'The force and displacement can be out of phase.'):regimes[model.regime].description;
+  $('regime-description').textContent=settings.A>0?(model.gamma===0&&Math.abs(settings.omega-model.omega0)<1e-10*model.omega0?'Resonance: oscillations grow with time.':'The piston and mass can be out of phase.'):regimes[model.regime].description;
   $('forcing-visual').toggleAttribute('hidden',settings.A===0);$('force-caption').toggleAttribute('hidden',settings.A===0);
   $('critical-value').textContent=`${compact(model.criticalDamping)} N·s/m`;
   $('ratio-value').textContent=format(model.zeta,3);$('frequency-value').textContent=`${compact(model.omega0)} rad/s`;
+  $('piston-amplitude').textContent=compact(settings.A/settings.k);
   $('mass-label').textContent='m';$('mass-group').setAttribute('aria-label',`Mass ${compact(settings.m)} kilograms`);
   $('form-message').textContent='Parameters are up to date.';$('form-message').classList.remove('pending');$('form-error').hidden=true;
   fields.forEach(field=>$(field.id).removeAttribute('aria-invalid'));

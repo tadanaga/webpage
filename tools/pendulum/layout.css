@@ -1,0 +1,123 @@
+/* Pendulum-specific layout, layered after the shared tool controls. */
+.transport-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.transport-header h2 {
+  margin: 0;
+  font: 600 16px system-ui, sans-serif;
+}
+.transport-header #regime {
+  margin: 0;
+  font-size: 13px;
+}
+.transport label.help {
+  margin: 20px 0 8px;
+  font-size: 14px;
+}
+.transport #seek {
+  display: block;
+  height: 22px;
+  margin: 0;
+}
+.transport .check {
+  margin: 17px 0 0;
+  font-size: 14px;
+}
+.transport .display-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.transport #readout {
+  margin: 17px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #e7ece4;
+  font-size: 14px;
+}
+.motion-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.motion-row > .panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.motion-row h2 {
+  margin-bottom: 14px;
+}
+.motion-row #angle,
+.motion-row #pendulum {
+  height: 320px;
+  flex-shrink: 0;
+}
+.panel-caption {
+  min-height: 3.2em;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #e7ece4;
+  color: #687b72;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.phase-panel {
+  margin-top: 20px;
+  min-width: 0;
+}
+.phase-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-bottom: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e7ece4;
+}
+.phase-controls .check,
+.phase-spacing label {
+  margin: 0;
+  font-size: 14px;
+}
+.phase-spacing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.phase-spacing .number-control {
+  width: 110px;
+}
+.phase-panel #phase {
+  height: clamp(360px, 34vw, 480px);
+}
+.phase-caption {
+  margin-bottom: 0;
+}
+@media (max-width: 880px) {
+  .motion-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .motion-row #angle,
+  .motion-row #pendulum {
+    height: 300px;
+  }
+}
+@media (max-width: 600px) {
+  .phase-panel #phase {
+    height: 320px;
+  }
+  .phase-spacing {
+    margin-left: 0;
+  }
+  .scale-labels {
+    font-size: 12px;
+    gap: 8px;
+  }
+}

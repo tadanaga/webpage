@@ -271,13 +271,16 @@ permalink: /tools/pendulum/
       }
     }
   </style>
-<link rel="stylesheet" href="../shared/ui.css"></head>
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="./layout.css?v=paired-1">
+</head>
 
 <body>
   <header>
     <nav>
       <a href="{{ '/tools/' | relative_url }}">← All tools</a>
       <a href="{{ '/teaching/math-316/' | relative_url }}">MATH 316 course</a>
+      <a href="{{ '/tools/spring/' | relative_url }}">Spring simulator</a>
     </nav>
 
     <div class="eyebrow">Motion · phase portraits · differential equations</div>
@@ -348,7 +351,11 @@ permalink: /tools/pendulum/
     <!-- ================= Plots ================= -->
     <section class="plots">
       <!-- Transport bar -->
-      <div class="transport">
+      <section class="transport" aria-labelledby="animation-controls-title">
+        <div class="transport-header">
+          <h2 id="animation-controls-title">Animation controls</h2>
+          <span id="regime"></span>
+        </div>
         <div class="buttons">
           <button id="play" class="primary">Play</button>
           <button id="restart">Restart</button>
@@ -369,40 +376,53 @@ permalink: /tools/pendulum/
         <input id="seek" aria-label="Simulation time" type="range"
                min="0" max="10" step="0.001" value="0">
 
-        <label class="check">
-          <input id="reveal" type="checkbox"> Reveal curves as the pendulum moves
-        </label>
-        <label class="check"><input id="field" type="checkbox" checked> Show direction field</label><label class="check"><input id="show-grid" type="checkbox" checked> Show grid</label>
-
-        <label for="h">Grid spacing (phase plane)</label><input id="h" type="number" value="1" min="0.2" max="5" step="any"><span id="regime"></span>
-        <div class="help" id="readout"></div>
-      </div>
-
-      <!-- Pendulum animation directly below playback controls -->
-      <div class="panel">
-        <h2>Pendulum</h2>
-        <canvas id="pendulum" role="img"
-                aria-label="Animated pendulum synchronized with the plots"></canvas>
-      </div>
-
-<div id="scale"></div><div class="scale-labels"><span id="slow"></span><span>Phase speed √(θ′² + θ″²)</span><span id="fast"></span></div>      <!-- Supporting phase and time plots -->
-      <div class="lower">
-        <div class="panel">
-          <h2>Phase plane</h2>
-          <canvas id="phase" role="img"
-                  aria-label="Angle versus angular velocity. Click to choose the initial condition."></canvas>
-          <p class="help">
-            Horizontal: θ (rad), unwrapped. Vertical: θ′ (rad/s). Filled green
-            dots: downward equilibria. Hollow red dots: upright equilibria. Blue:
-            solution curve; orange: current state.
-          </p>
+        <div class="display-options">
+          <label class="check">
+            <input id="reveal" type="checkbox"> Reveal curves as the pendulum moves
+          </label>
+          <label class="check"><input id="show-grid" type="checkbox" checked> Show grid</label>
         </div>
-        <div class="panel">
-          <h2>Angle versus time</h2>
+        <div class="help" id="readout"></div>
+      </section>
+
+      <!-- Time history and physical motion share one row. -->
+      <div class="motion-row">
+        <section class="panel" aria-labelledby="angle-title">
+          <h2 id="angle-title">Angle versus time</h2>
           <canvas id="angle" role="img"
                   aria-label="Angle as a function of time with a synchronized moving point"></canvas>
-        </div>
+          <p class="panel-caption">The angle is unwrapped, so complete revolutions remain visible.</p>
+        </section>
+        <section class="panel" aria-labelledby="pendulum-title">
+          <h2 id="pendulum-title">Pendulum</h2>
+          <canvas id="pendulum" role="img"
+                  aria-label="Animated pendulum synchronized with the plots"></canvas>
+          <p class="panel-caption">The bob and both tracking points show the same simulation time.</p>
+        </section>
       </div>
+
+      <!-- The phase plane spans the full plot area below both motion panels. -->
+      <section class="panel phase-panel" aria-labelledby="phase-title">
+        <h2 id="phase-title">Phase plane</h2>
+        <div class="phase-controls">
+          <label class="check"><input id="field" type="checkbox" checked> Show direction field</label>
+          <div class="phase-spacing">
+            <label for="h">Grid spacing</label>
+            <input id="h" type="number" value="1" min="0.2" max="5" step="any">
+          </div>
+        </div>
+        <canvas id="phase" role="img"
+                aria-label="Angle versus angular velocity. Click to choose the initial condition."></canvas>
+        <div id="scale"></div>
+        <div class="scale-labels">
+          <span id="slow"></span><span>Phase speed √(θ′² + θ″²)</span><span id="fast"></span>
+        </div>
+        <p class="help phase-caption">
+          Horizontal: θ (rad), unwrapped. Vertical: θ′ (rad/s). Filled green
+          dots: downward equilibria. Hollow red dots: upright equilibria. Blue:
+          solution curve; orange: current state. Click to choose an initial condition.
+        </p>
+      </section>
 
 <section class="panel export-panel" aria-labelledby="export-title"><h2 id="export-title">Export TikZ</h2><p class="help">Export the displayed phase plane with gray field marks and blue curves. The reveal-curves option controls how much of the curve is exported.</p><div class="export-options"><div><label for="export-width">Plot width (cm)</label><input id="export-width" type="number" value="10" min="3" max="20"></div><label class="check"><input id="export-field" type="checkbox" checked> Direction field</label><label class="check"><input id="export-dots" type="checkbox"> Initial-condition dots</label><label class="check"><input id="export-grid" type="checkbox"> Grid</label></div><button id="copy-tikz" type="button">Copy TikZ</button><button id="download-tikz" type="button">Download standalone .tex</button><p id="export-status" class="help" role="status"></p><details><summary>Generated TikZ</summary><textarea id="tikz-output" readonly aria-label="Generated TikZ code"></textarea></details></section>      <p class="help">
         Computed with fourth-order Runge–Kutta. The physical display wraps

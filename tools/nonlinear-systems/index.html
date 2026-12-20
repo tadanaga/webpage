@@ -324,10 +324,10 @@ permalink: /tools/nonlinear-systems/
         <h2>Define your system</h2>
 
         <label for="f">x′ = f(x,y)</label>
-        <input id="f" type="text" value="-3*x+y+2" spellcheck="false" maxlength="200">
+        <input id="f" type="text" spellcheck="false" maxlength="200">
 
         <label for="g">y′ = g(x,y)</label>
-        <input id="g" type="text" value="-4*x+2*y+2" spellcheck="false" maxlength="200">
+        <input id="g" type="text" spellcheck="false" maxlength="200">
 
         <p class="help">
           Use * for multiplication and ^ for powers. Examples: x*cos(y), 4*x-y.
@@ -336,40 +336,36 @@ permalink: /tools/nonlinear-systems/
         </p>
 
         <label for="preset">Try a sample</label>
+        <!-- Edit the examples in presets.mjs. -->
         <select id="preset">
-          <option value="0">1. Shifted Linear</option>
-          <option value="1">2. Saddle and Node</option>
-          <option value="2">3. Saddle and Spiral</option>
-          <option value="3">4. Competing Species</option>
-          <option value="4">5. Predator-Prey</option>
-          <option value="5">6. Pendulum</option>
           <option value="custom" disabled>Custom system</option>
         </select>
+        <p class="help" id="preset-description" hidden></p>
 
         <div class="bounds">
           <div>
             <label for="xmin">x minimum</label>
-            <input id="xmin" type="text" value="-3" data-numeric>
+            <input id="xmin" type="text" data-numeric>
           </div>
           <div>
             <label for="xmax">x maximum</label>
-            <input id="xmax" type="text" value="5" data-numeric>
+            <input id="xmax" type="text" data-numeric>
           </div>
           <div>
             <label for="ymin">y minimum</label>
-            <input id="ymin" type="text" value="-3" data-numeric>
+            <input id="ymin" type="text" data-numeric>
           </div>
           <div>
             <label for="ymax">y maximum</label>
-            <input id="ymax" type="text" value="5" data-numeric>
+            <input id="ymax" type="text" data-numeric>
           </div>
         </div>
 
         <label for="h">Grid spacing</label>
-        <input id="h" type="number" min="0.05" step="0.05" value="0.5">
+        <input id="h" type="number" min="0.05" step="0.05">
 
         <label for="duration">Trajectory time in each direction</label>
-        <input id="duration" type="number" min="1" max="100" value="20">
+        <input id="duration" type="number" min="1" max="100">
 
         <label class="check">
           <input id="piticks" type="checkbox"> π ticks on x axis
@@ -383,13 +379,13 @@ permalink: /tools/nonlinear-systems/
 
         <p id="error" role="alert"></p>
       </form>
-<h2 style="margin-top:20px">Initial condition</h2><p class="help">Click the plot or enter an exact starting point.</p><div class="seed-controls"><div><label for="x0">x₀</label><input id="x0" type="text" value="1" data-numeric></div><div><label for="y0">y₀</label><input id="y0" type="text" value="1" data-numeric></div></div><button id="add" type="button">Add solution</button>    </aside>
+<h2 style="margin-top:20px">Initial condition</h2><p class="help">Click the plot or enter an exact starting point.</p><div class="seed-controls"><div><label for="x0">x₀</label><input id="x0" type="text" data-numeric></div><div><label for="y0">y₀</label><input id="y0" type="text" data-numeric></div></div><button id="add" type="button">Add solution</button>    </aside>
 
     <!-- ================= Plot ================= -->
     <section class="plot">
       <div class="plothead">
         <h2>The phase plane</h2>
-        <span class="badge" id="kind">1. Shifted Linear</span>
+        <span class="badge" id="kind"></span>
       </div>
 
       <canvas id="canvas" role="img"
@@ -434,8 +430,15 @@ permalink: /tools/nonlinear-systems/
     </section>
   </main>
 
-  <script src="../shared/ui.js"></script><script src="app.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="app.js?v=presets-1"></script>
   <script src="../shared/tikz-export.js"></script>
+  <script type="module">
+    import * as examples from './presets.mjs';
+    import { setupPresets } from '../shared/preset-menu.mjs';
+
+    setupPresets(examples, loadPreset);
+  </script>
 </body>
 </html>
 

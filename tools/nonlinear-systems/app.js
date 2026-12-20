@@ -1,3 +1,4 @@
+// Edit classroom examples and startup values in presets.mjs.
 'use strict';
 
 /* ------------------------------------------------------------------ *
@@ -113,16 +114,7 @@ let view;         // pixel/coordinate mapping from the last draw()
 let scene; // Mathematical geometry shared with the TikZ exporter
 let seeds = [];   // initial conditions added by clicking
 
-// Each preset: [f, g, xmin, xmax, ymin, ymax, h, piticks]
-const presets = [
-  ['-3*x+y+2',   '-4*x+2*y+2', '-3',   '5',    '-3',   '5', 0.5,  false],
-  ['x-y',        '2*y*(y-1)',  '-3.5', '4.5',  '-3.5', '4.5', 0.5, false],
-  ['1-x-y',      'x^2-1',      '-4',   '4',    '-2',   '6', 0.4,  false],
-  ['x*(3-x)-2*x*y', 'y*(2-y)-x*y', '-0.5', '5', '-0.5', '4', 0.25, false],
-  ['4*x-2*x*y', '-3*y+x*y',   '-0.5', '5',    '-0.5', '4', 0.25, false],
-  ['y',          '-4*sin(x)', '-3*pi','3*pi', '-5',   '5', 0.5,  true], 
-];
-const ids = ['f', 'g', 'xmin', 'xmax', 'ymin', 'ymax', 'h'];
+const ids = ['f', 'g', 'xmin', 'xmax', 'ymin', 'ymax', 'h', 'duration'];
 
 /* ------------------------------------------------------------------ *
  * Read and validate the form
@@ -151,7 +143,12 @@ function apply() {
       throw Error('Choose a trajectory time from 1 to 100.');
     }
 
-    state = { inputs: [...ids,'duration'].map(id=>$(id).value.trim()), expressions: [$('f').value, $('g').value], F: (x, y) => [f(x, y), g(x, y)], bounds, h, duration };
+    state = {
+      inputs: ids.map(id => $(id).value.trim()),
+      expressions: [$('f').value, $('g').value],
+      F: (x, y) => [f(x, y), g(x, y)],
+      bounds, h, duration,
+    };
     seeds = [];
     $('error').textContent = '';
     draw();
@@ -182,7 +179,15 @@ function draw() {
   const top = (H - s * (d - c)) / 2;
   view = { s, left, top, a, b, c, d };
 
-  scene = { labels: ['x','y'],filename:'nonlinear-systems', bounds: [a,b,c,d], expressions: state.expressions, field: [], curves: [], nullclines: [], seeds: seeds.map(v => v.slice()), pi: $('piticks').checked };
+  scene = {
+    filename: 'nonlinear-systems',
+    labels: ['x', 'y'],
+    bounds: [a, b, c, d],
+    expressions: state.expressions,
+    field: [], curves: [], nullclines: [],
+    seeds: seeds.map(v => v.slice()),
+    pi: $('piticks').checked,
+  };
 
   // Math coordinates -> canvas pixels
   const p = (x, y) => [left + (x - a) * s, top + (d - y) * s];
@@ -190,7 +195,7 @@ function draw() {
   const inside = v => finite(v) && v[0] >= a && v[0] <= b && v[1] >= c && v[1] <= d;
 
   function line(u, v, color, width = 1) {
-    if(!ToolUI.grid() && ['#edf0ea','#e9eee8'].includes(color))return;
+    if (!ToolUI.grid() && ['#edf0ea', '#e9eee8'].includes(color)) return;
     ctx.beginPath();
     ctx.moveTo(...p(...u));
     ctx.lineTo(...p(...v));
@@ -411,24 +416,21 @@ $('controls').onsubmit = e => {
   apply();
 };
 
-$('preset').onchange = () => {
-  const values = presets[Number($('preset').value)];
-  if (!values) return;
-  ids.forEach((id, i) => { $(id).value = values[i]; });
-  $('piticks').checked = values[7];
+// The shared menu fills the equations, window and π tick setting first.
+function loadPreset() {
   $('kind').textContent = $('preset').selectedOptions[0].textContent;
   apply();
-};
+}
 
-// Editing any field switches the preset menu to "Custom system"
 for (const id of ids) {
   $(id).oninput = () => {
     $('preset').value = 'custom';
     $('kind').textContent = 'Custom system';
+    $('preset-description').hidden = true;
   };
 }
 
-for (const id of ['piticks', 'nullclines']) {
+for (const id of ['piticks', 'nullclines', 'show-grid', 'show-field']) {
   $(id).onchange = draw;
 }
 
@@ -437,29 +439,43 @@ $('clear').onclick = () => {
   draw();
 };
 
-// Click the plot to add an initial condition
-canvas.onclick = e => {
-  if (!view) return;
-  if(!state||![...ids,'duration'].every((id,i)=>$(id).value.trim()===state.inputs[i])){$('error').textContent='Press Update plot to apply the edited equation and bounds first.';return;}
-  const r = canvas.getBoundingClientRect();
-  const { s, left, top, a, b, c, d } = view;
-  const x = a + (e.clientX - r.left - left) / s;
-  const y = d - (e.clientY - r.top - top) / s;
+// Check the plotted system before accepting a typed point or a canvas click.
+function addSeed(x, y, fromClick = false) {
+  if (!state || !ids.every((id, i) => $(id).value.trim() === state.inputs[i])) {
+    $('error').textContent = 'Press Update plot to apply the edited equation and bounds first.';
+    return;
+  }
+  const [a, b, c, d] = state.bounds;
+  if (![x, y].every(Number.isFinite) || x < a || x > b || y < c || y > d) {
+    if (!fromClick) $('error').textContent = 'Enter an initial condition inside the window.';
+    return;
+  }
+  if (seeds.length >= 30) {
+    $('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
+    return;
+  }
+  seeds.push([x, y]);
+  $('error').textContent = '';
+  draw();
+}
 
-  if (x >= a && x <= b && y >= c && y <= d) {
-    if (seeds.length >= 30) {
-      $('error').textContent = 'Clear trajectories before adding more than 30 initial conditions.';
-      return;
-    }
-    seeds.push([x, y]);
-    draw();
+$('add').onclick = () => {
+  try {
+    const x = expression($('x0').value)(NaN, NaN);
+    const y = expression($('y0').value)(NaN, NaN);
+    addSeed(x, y);
+  } catch (error) {
+    $('error').textContent = error.message;
   }
 };
 
+canvas.onclick = event => {
+  if (!view) return;
+  const rect = canvas.getBoundingClientRect();
+  const { s, left, top, a, d } = view;
+  const x = a + (event.clientX - rect.left - left) / s;
+  const y = d - (event.clientY - rect.top - top) / s;
+  addSeed(x, y, true);
+};
+
 new ResizeObserver(draw).observe(canvas);
-apply();
-
-
-for(const id of ['show-grid','show-field'])$(id).onchange=draw;
-
-$('add').onclick=()=>{try{if(!state||![...ids,'duration'].every((id,i)=>$(id).value.trim()===state.inputs[i]))throw Error('Press Update plot to apply the edited equation and bounds first.');const x=expression($('x0').value)(NaN,NaN),y=expression($('y0').value)(NaN,NaN),[a,b,c,d]=state.bounds;if(![x,y].every(Number.isFinite)||x<a||x>b||y<c||y>d)throw Error('Enter an initial condition inside the window.');if(seeds.length>=30)throw Error('Clear solutions before adding more than 30 initial conditions.');seeds.push([x,y]);$('error').textContent='';draw();}catch(e){$('error').textContent=e.message;}};

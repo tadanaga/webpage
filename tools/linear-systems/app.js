@@ -1,3 +1,4 @@
+// Edit classroom examples and startup values in presets.mjs.
 /* ------------------------------------------------------------------ *
  * Setup and state
  * ------------------------------------------------------------------ */
@@ -6,7 +7,7 @@ const canvas = $('canvas');
 const ctx = canvas.getContext('2d');
 
 let seeds = [];   // initial conditions added by clicking
-let scene; // Geometry shared with the TikZ exporter
+let scene;        // Geometry shared with the TikZ exporter
 let box;          // plot geometry from the last draw(), used for click handling
 const ids = ['a', 'b', 'c', 'd'];
 
@@ -98,13 +99,19 @@ function draw() {
     $('error').textContent = 'Enter four finite matrix entries between −1,000,000 and 1,000,000.';
     return;
   }
-  const half=Number($('L').value),spacing=Number($('h').value);
-  if(!Number.isFinite(half)||!Number.isFinite(spacing)||half<.1||half>15||spacing<.1||spacing>5||Math.ceil(2*half/spacing+1)**2>12000){scene=undefined;$('error').textContent='Choose a window half-width from 0.1 to 15 and spacing from 0.1 to 5 (at most 12000 arrows).';return;}
-  $('error').textContent = '';
+  const L = Number($('L').value);
+  const h = Number($('h').value);
+  if (!Number.isFinite(L) || L < 0.1 || L > 15 ||
+      !Number.isFinite(h) || h < 0.1 || h > 5 ||
+      Math.ceil(2 * L / h + 1) ** 2 > 12000) {
+    scene = undefined;
+    $('error').textContent =
+      'Choose a window half-width from 0.1 to 15 and spacing from 0.1 to 5 (at most 12000 arrows).';
+    return;
+  }
 
+  $('error').textContent = '';
   const [a, b, c, d] = A;
-  const L = +$('L').value;     // window half-width
-  const h = +$('h').value;     // grid spacing
   $('lv').textContent = L;
   $('hv').textContent = h;
 
@@ -125,12 +132,22 @@ function draw() {
   const cy = H / 2;
   box = { s, cx, cy, L };
 
-  scene = { labels: ['x','y'],filename:'linear-systems', bounds: [-L,L,-L,L], expressions: [a+'*x+('+b+')*y',c+'*x+('+d+')*y'], field: [], curves: [], nullclines: [], eigendirections: [], seeds: seeds.map(v=>v.slice()), pi: false };
+  // Collect the same geometry for the on-screen plot and TikZ.
+  scene = {
+    filename: 'linear-systems',
+    labels: ['x', 'y'],
+    bounds: [-L, L, -L, L],
+    expressions: [a + '*x+(' + b + ')*y', c + '*x+(' + d + ')*y'],
+    field: [], curves: [], nullclines: [], eigendirections: [],
+    seeds: seeds.map(v => v.slice()),
+    pi: false,
+  };
+
   // Math coordinates -> canvas pixels
   const p = (x, y) => [cx + x * s, cy - y * s];
 
   function line(x, y, X, Y, color, width = 1) {
-    if(!ToolUI.grid() && ['#edf0ea','#e9eee8'].includes(color))return;
+    if (!ToolUI.grid() && ['#edf0ea', '#e9eee8'].includes(color)) return;
     ctx.beginPath();
     ctx.moveTo(...p(x, y));
     ctx.lineTo(...p(X, Y));
@@ -167,10 +184,11 @@ function draw() {
   // ---- Grid, axes, and labels ----
   ctx.font = '11px system-ui';
   ctx.fillStyle = '#819187';
-  const tickBase=10**Math.floor(Math.log10(2*L/8));
-  const tickStep=[1,2,5,10].find(n=>n*tickBase>=2*L/8)*tickBase;
-  for(let tick=Math.ceil(-L/tickStep);tick<=Math.floor(L/tickStep+1e-9);tick++) {
-    const j=Number((tick*tickStep).toPrecision(6));
+  const target = 2 * L / 8;
+  const tickBase = 10 ** Math.floor(Math.log10(target));
+  const tickStep = [1, 2, 5, 10].find(n => n * tickBase >= target) * tickBase;
+  for (let tick = Math.ceil(-L / tickStep); tick <= Math.floor(L / tickStep + 1e-9); tick++) {
+    const j = Number((tick * tickStep).toPrecision(6));
     line(j, -L, j, L, '#edf0ea');
     line(-L, j, L, j, '#edf0ea');
     if (j) {
@@ -306,45 +324,62 @@ function draw() {
 }
 
 /* ------------------------------------------------------------------ *
- * Event wiring
+ * Examples and initial conditions
  * ------------------------------------------------------------------ */
-for (const id of [...ids, 'h', 'L', 'normalized', 'eigen']) {
-  $(id).addEventListener('input', draw);
-}
 
-$('preset').onchange = () => {
-  const vals = $('preset').value.split(',');
-  ids.forEach((id, i) => { $(id).value = vals[i]; });
+// The shared menu fills the matrix entries before requesting a new plot.
+function loadPreset() {
   seeds = [];
   draw();
-};
+}
+
+for (const id of ids) {
+  $(id).addEventListener('input', () => {
+    $('preset').value = 'custom';
+    $('preset-description').hidden = true;
+    draw();
+  });
+}
+
+for (const id of ['h', 'L', 'normalized', 'eigen']) {
+  $(id).addEventListener('input', draw);
+}
+$('show-grid').onchange = draw;
+$('show-field').onchange = draw;
+
+function addSeed(x, y) {
+  if (seeds.length >= 30) {
+    $('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
+    return;
+  }
+  seeds.push([x, y]);
+  draw();
+}
 
 $('clear').onclick = () => {
   seeds = [];
   draw();
 };
 
-// Click the plot to add an initial condition
-canvas.onclick = e => {
-  if (!box) return;
-  const r = canvas.getBoundingClientRect();
-  const { cx, cy, s, L } = box;
-  const x = (e.clientX - r.left - cx) / s;
-  const y = -(e.clientY - r.top - cy) / s;
-
-  if (Math.abs(x) <= L && Math.abs(y) <= L) {
-    if(seeds.length>=30){$('error').textContent='Clear solutions before adding more than 30 initial conditions.';return;}
-    seeds.push([x, y]);
-    draw();
+$('add').onclick = () => {
+  const inputs = [$('x0').value.trim(), $('y0').value.trim()];
+  const [x, y] = inputs.map(Number);
+  if (inputs.includes('') || ![x, y].every(Number.isFinite) ||
+      Math.max(Math.abs(x), Math.abs(y)) > Number($('L').value)) {
+    $('error').textContent = 'Enter an initial condition inside the window.';
+    return;
   }
+  addSeed(x, y);
+};
+
+// Convert a canvas click back to coordinates in the phase plane.
+canvas.onclick = event => {
+  if (!box) return;
+  const rect = canvas.getBoundingClientRect();
+  const { cx, cy, s, L } = box;
+  const x = (event.clientX - rect.left - cx) / s;
+  const y = -(event.clientY - rect.top - cy) / s;
+  if (Math.abs(x) <= L && Math.abs(y) <= L) addSeed(x, y);
 };
 
 new ResizeObserver(draw).observe(canvas);
-draw();
-
-
-for(const id of ['show-grid','show-field'])$(id).onchange=draw;
-
-$('add').onclick=()=>{const x=Number($('x0').value),y=Number($('y0').value),L=Number($('L').value);if(![$('x0').value.trim(),$('y0').value.trim()].every(Boolean)||![x,y].every(Number.isFinite)||Math.max(Math.abs(x),Math.abs(y))>L){$('error').textContent='Enter an initial condition inside the window.';return;}if(seeds.length>=30){$('error').textContent='Clear solutions before adding more than 30 initial conditions.';return;}seeds.push([x,y]);draw();};
-
-ids.forEach(id=>$(id).addEventListener('input',()=>{$('preset').value='custom';}));

@@ -297,40 +297,35 @@ permalink: /tools/pendulum/
 
         <div>
           <label for="preset">Try a sample</label>
+          <!-- Edit the examples in presets.mjs. -->
           <select id="preset">
-            <option value="small">1. Undamped — Small Swings</option>
-            <option value="separatrix">2. Undamped — Separatrix</option>
-            <option value="rotation">3. Undamped — Over-the-Top</option>
-            <option value="underdamped">4. Underdamped</option>
-            <option value="critical">5. Critically Damped</option>
-            <option value="overdamped">6. Overdamped</option>
             <option value="custom" disabled>Custom parameters</option>
           </select>
-          <p class="help" id="preset-description">ω = 2, γ = 0; θ(0) = π/4, θ′(0) = 0.</p>
+          <p class="help" id="preset-description"></p>
         </div>
 
         <div class="fields">
           <div>
             <label for="omega">Natural frequency ω (rad/s)</label>
-            <input id="omega" type="number" value="2" min="0.1" max="20" step="any" required>
+            <input id="omega" type="number" min="0.1" max="20" step="any" required>
           </div>
           <div>
             <label for="gamma">Damping γ (s⁻¹)</label>
-            <input id="gamma" type="number" value="0" min="0" max="100" step="any" required>
+            <input id="gamma" type="number" min="0" max="100" step="any" required>
           </div>
           <div>
             <label for="theta0">Initial θ (rad)</label>
-            <input id="theta0" type="number" value="0.7853981633974483" min="-30" max="30" step="any" required>
+            <input id="theta0" type="number" min="-30" max="30" step="any" required>
           </div>
           <div>
             <label for="thetaDot0">Initial θ′ (rad/s)</label>
-            <input id="thetaDot0" type="number" value="0" min="-30" max="30" step="any" required>
+            <input id="thetaDot0" type="number" min="-30" max="30" step="any" required>
           </div>
         </div>
 
         <div>
           <label for="duration">Duration (s)</label>
-          <input id="duration" type="number" value="10" min="1" max="60" step="1" required>
+          <input id="duration" type="number" min="1" max="60" step="1" required>
         </div>
 
         <button class="primary" type="submit" style="margin-top:18px">Apply and restart</button>
@@ -374,7 +369,7 @@ permalink: /tools/pendulum/
 
         <label for="seek" class="help">Scrub through time</label>
         <input id="seek" aria-label="Simulation time" type="range"
-               min="0" max="10" step="0.001" value="0">
+               min="0" step="0.001" value="0">
 
         <div class="display-options">
           <label class="check">
@@ -408,7 +403,7 @@ permalink: /tools/pendulum/
           <label class="check"><input id="field" type="checkbox" checked> Show direction field</label>
           <div class="phase-spacing">
             <label for="h">Grid spacing</label>
-            <input id="h" type="number" value="1" min="0.2" max="5" step="any">
+            <input id="h" type="number" min="0.2" max="5" step="any">
           </div>
         </div>
         <canvas id="phase" role="img"
@@ -431,7 +426,14 @@ permalink: /tools/pendulum/
     </section>
   </main>
 
-  <script src="../shared/ui.js"></script><script src="app.js"></script>
-<script src="../shared/tikz-export.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="app.js?v=presets-1"></script>
+  <script src="../shared/tikz-export.js"></script>
+  <script type="module">
+    import * as examples from './presets.mjs';
+    import { setupPresets } from '../shared/preset-menu.mjs';
+
+    setupPresets(examples, loadPreset);
+  </script>
 </body>
 </html>

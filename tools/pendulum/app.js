@@ -1,3 +1,4 @@
+// Edit classroom examples and startup values in presets.mjs.
 'use strict';
 
 /* ------------------------------------------------------------------ *
@@ -134,7 +135,7 @@ function chart(id, bounds, xLabel, yLabel, pi = false) {
   ctx.fillStyle = '#62776a';
 
   function line(x, y, X, Y, color) {
-    if(!ToolUI.grid() && color==='#edf0ea')return;
+    if (!ToolUI.grid() && color === '#edf0ea') return;
     ctx.beginPath();
     ctx.moveTo(...p(x, y));
     ctx.lineTo(...p(X, Y));
@@ -191,25 +192,79 @@ function dot(q, x, y, color, r = 4, fill = true) {
   else q.ctx.stroke();
 }
 
-// Plot column iy against column ix of the solution; honors "reveal as it moves"
-function curve(q, ix, iy, color) {
-  const data = simulation.data;
-  const end = $('reveal').checked
-    ? Math.min(data.length - 1, Math.floor(time / simulation.step))
-    : data.length - 1;
+// Both canvases and the TikZ export show the same portion of the motion.
+function visibleRows(now) {
+  const { data, step } = simulation;
+  if (!$('reveal').checked) return data;
+  const end = Math.min(data.length - 1, Math.floor(time / step));
+  return [...data.slice(0, end + 1), now];
+}
 
+// Each row stores [time, angle, angular velocity].
+function curve(q, rows, ix, iy, color) {
   q.ctx.beginPath();
-  q.ctx.moveTo(...q.p(data[0][ix], data[0][iy]));
-  for (let i = 1; i <= end; i++) {
-    q.ctx.lineTo(...q.p(data[i][ix], data[i][iy]));
-  }
-  if ($('reveal').checked) {
-    const now = current();
-    q.ctx.lineTo(...q.p(now[ix], now[iy]));
+  q.ctx.moveTo(...q.p(rows[0][ix], rows[0][iy]));
+  for (let i = 1; i < rows.length; i++) {
+    q.ctx.lineTo(...q.p(rows[i][ix], rows[i][iy]));
   }
   q.ctx.strokeStyle = color;
   q.ctx.lineWidth = 2;
   q.ctx.stroke();
+}
+
+function drawPhaseField(q, parameters, spacing) {
+  const { ctx, w, h, bounds: [xmin, xmax, ymin, ymax] } = q;
+  const { gamma, omega } = parameters;
+  const width = xmax - xmin;
+  const height = ymax - ymin;
+
+  // Limit the number of samples when the pendulum completes many rotations.
+  const step = Math.max(spacing, width / 160, height / 160);
+  const samples = [];
+  let maxSpeed = 0;
+  for (let i = Math.ceil(xmin / step); i <= Math.floor(xmax / step); i++) {
+    for (let j = Math.ceil(ymin / step); j <= Math.floor(ymax / step); j++) {
+      const x = i * step;
+      const y = j * step;
+      const u = y;
+      const v = -gamma * y - omega ** 2 * Math.sin(x);
+      const speed = Math.hypot(u, v);
+      samples.push({ x, y, u, v, speed });
+      maxSpeed = Math.max(maxSpeed, speed);
+    }
+  }
+  ToolUI.legend(0, maxSpeed);
+  if (!$('field').checked) return;
+
+  const length = 0.65 * Math.min(step * w / width, step * h / height);
+  const head = Math.min(4, length * 0.35);
+  for (const { x, y, u, v, speed } of samples) {
+    // Normalize in pixels so all arrows have the same visible length.
+    const U = u * w / width;
+    const V = v * h / height;
+    const norm = Math.hypot(U, V);
+    if (norm < 1e-9) continue;
+
+    // TikZ uses mathematical coordinates. Canvas y increases downward.
+    const dx = U / norm * length * width / w;
+    const dy = V / norm * length * height / h;
+    scene.field.push([[x - dx / 2, y - dy / 2], [x + dx / 2, y + dy / 2]]);
+
+    const [px, py] = q.p(x, y);
+    const ux = U / norm;
+    const uy = -V / norm;
+    const ex = px + ux * length / 2;
+    const ey = py + uy * length / 2;
+    ctx.strokeStyle = ToolUI.color(speed, 0, maxSpeed);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(px - ux * length / 2, py - uy * length / 2);
+    ctx.lineTo(ex, ey);
+    ctx.moveTo(ex - ux * head - uy * head / 2, ey - uy * head + ux * head / 2);
+    ctx.lineTo(ex, ey);
+    ctx.lineTo(ex - ux * head + uy * head / 2, ey - uy * head - ux * head / 2);
+    ctx.stroke();
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -236,32 +291,29 @@ function draw() {
   const q = chart('phase', [xmin, xmax, -vmax, vmax], 'θ', 'θ′', true);
   phaseView = { ...q };
 
-  let phaseMax=0;
-  const spacing=Number($('h').value);
-  if(!Number.isFinite(spacing)||spacing<.2||spacing>5){$('error').textContent='Choose grid spacing from 0.2 to 5.';q.ctx.restore();return;}
-  const phaseSamples=[];
-  // Bound the work when rotations make the displayed angle range wide.
-  const effectiveSpacing=Math.max(spacing,(xmax-xmin)/160,vmax/80);
-  for(let i=Math.ceil(xmin/effectiveSpacing);i<=Math.floor(xmax/effectiveSpacing);i++)for(let j=Math.ceil(-vmax/effectiveSpacing);j<=Math.floor(vmax/effectiveSpacing);j++){
-    const x=i*effectiveSpacing,y=j*effectiveSpacing,u=y,v=-p.gamma*y-p.omega**2*Math.sin(x),speed=Math.hypot(u,v);
-    phaseSamples.push({x,y,u,v,speed});phaseMax=Math.max(phaseMax,speed);
-  }
-  ToolUI.legend(0,phaseMax);
-  scene={bounds:[xmin,xmax,-vmax,vmax],expressions:["thetaDot","-gamma*thetaDot-omega^2*sin(theta)"],field:[],curves:[],nullclines:[],seeds:[[data[0][1],data[0][2]]],pi:true,labels:['\\theta',"\\theta'"],title:'Pendulum Simulator',filename:'pendulum-phase-plane'};
-  const visibleEnd=$('reveal').checked?Math.min(data.length-1,Math.floor(time/simulation.step)):data.length-1;
-  scene.curves.push({points:data.slice(0,visibleEnd+1).map(row=>[row[1],row[2]]),sign:1});
-  if($('reveal').checked)scene.curves[0].points.push([now[1],now[2]]);
-  if($('field').checked)for(const {x,y,u,v}of phaseSamples){const U=u*q.w/(xmax-xmin),V=v*q.h/(2*vmax),n=Math.hypot(U,V);if(n<1e-9)continue;const len=Math.min(effectiveSpacing*q.w/(xmax-xmin),effectiveSpacing*q.h/(2*vmax))*.65,dx=U/n*len*(xmax-xmin)/q.w,dy=V/n*len*(2*vmax)/q.h;scene.field.push([[x-dx/2,y-dy/2],[x+dx/2,y+dy/2]]);}
-
-  if ($('field').checked) {
-    for(const {x,y,u,v,speed}of phaseSamples) {
-      const U=u*q.w/(xmax-xmin),V=-v*q.h/(2*vmax),n=Math.hypot(U,V);if(n<1e-9)continue;
-      const [px,py]=q.p(x,y),len=Math.min(effectiveSpacing*q.w/(xmax-xmin),effectiveSpacing*q.h/(2*vmax))*.65,ux=U/n,uy=V/n,ex=px+ux*len/2,ey=py+uy*len/2,z=Math.min(4,len*.35);
-      q.ctx.strokeStyle=ToolUI.color(speed,0,phaseMax);q.ctx.lineWidth=1.2;q.ctx.beginPath();q.ctx.moveTo(px-ux*len/2,py-uy*len/2);q.ctx.lineTo(ex,ey);q.ctx.moveTo(ex-ux*z-uy*z*.5,ey-uy*z+ux*z*.5);q.ctx.lineTo(ex,ey);q.ctx.lineTo(ex-ux*z+uy*z*.5,ey-uy*z-ux*z*.5);q.ctx.stroke();
-    }
+  const spacing = Number($('h').value);
+  if (!Number.isFinite(spacing) || spacing < 0.2 || spacing > 5) {
+    $('error').textContent = 'Choose grid spacing from 0.2 to 5.';
+    q.ctx.restore();
+    return;
   }
 
-  curve(q, 1, 2, '#397fab');
+  const rows = visibleRows(now);
+  scene = {
+    title: 'Pendulum Simulator',
+    filename: 'pendulum-phase-plane',
+    bounds: q.bounds,
+    expressions: ['thetaDot', '-gamma*thetaDot-omega^2*sin(theta)'],
+    labels: ['\\theta', "\\theta'"],
+    pi: true,
+    field: [],
+    curves: [{ points: rows.map(row => [row[1], row[2]]), sign: 1 }],
+    nullclines: [],
+    seeds: [[data[0][1], data[0][2]]],
+  };
+
+  drawPhaseField(q, p, spacing);
+  curve(q, rows, 1, 2, '#397fab');
 
   // Equilibria at theta = k*pi: filled green (downward, k even), hollow red (upright, k odd)
   for (let k = Math.ceil(xmin / Math.PI); k <= Math.floor(xmax / Math.PI); k++) {
@@ -275,7 +327,7 @@ function draw() {
   // ---- Angle versus time ----
   const pad = Math.max(.3, (amax - amin) * .08);
   const a = chart('angle', [0, p.duration, amin - pad, amax + pad], 't (s)', 'θ (rad)');
-  curve(a, 0, 1, '#397fab');
+  curve(a, rows, 0, 1, '#397fab');
   dot(a, time, now[1], '#cf793d', 5);
   a.ctx.restore();
 
@@ -346,47 +398,16 @@ $('controls').onsubmit = e => {
   apply();
 };
 
-// All examples use ω = 2; varying γ makes the damping comparison clear.
-// The last three examples start at the same displacement with zero velocity.
-const motionPresets = {
-  small: {
-    omega: 2, gamma: 0, theta0: Math.PI / 4, thetaDot0: 0, duration: 10,
-    description: 'ω = 2, γ = 0; θ(0) = π/4, θ′(0) = 0.'
-  },
-  separatrix: {
-    omega: 2, gamma: 0, theta0: 0, thetaDot0: 4, duration: 10,
-    description: 'ω = 2, γ = 0; θ(0) = 0, θ′(0) = 4 (separatrix energy).'
-  },
-  rotation: {
-    omega: 2, gamma: 0, theta0: Math.PI, thetaDot0: 2, duration: 10,
-    description: 'ω = 2, γ = 0; θ(0) = π, θ′(0) = 2 (full rotations).'
-  },
-  underdamped: {
-    omega: 2, gamma: 2, theta0: Math.PI / 4, thetaDot0: 0, duration: 10,
-    description: 'ω = 2, γ = 2 < 2ω; θ(0) = π/4, θ′(0) = 0.'
-  },
-  critical: {
-    omega: 2, gamma: 4, theta0: Math.PI / 4, thetaDot0: 0, duration: 10,
-    description: 'ω = 2, γ = 4 = 2ω; θ(0) = π/4, θ′(0) = 0.'
-  },
-  overdamped: {
-    omega: 2, gamma: 8, theta0: Math.PI / 4, thetaDot0: 0, duration: 10,
-    description: 'ω = 2, γ = 8 > 2ω; θ(0) = π/4, θ′(0) = 0.'
-  }
-};
-
-$('preset').onchange = () => {
-  const p = motionPresets[$('preset').value];
-  if (!p) return;
-  ids.forEach(id => { $(id).value = p[id]; });
-  $('preset-description').textContent = p.description;
+// The shared menu fills the parameters and description from presets.mjs.
+function loadPreset() {
   apply();
-};
+}
 
 // Editing any field switches the preset menu to "Custom parameters" and pauses
 ids.forEach(id => {
   $(id).oninput = () => {
     $('preset').value = 'custom';
+    $('preset-description').hidden = false;
     $('preset-description').textContent = 'Custom parameters';
     pause();
   };
@@ -440,6 +461,7 @@ $('phase').onclick = e => {
   $('theta0').value = x.toFixed(5);
   $('thetaDot0').value = y.toFixed(5);
   $('preset').value = 'custom';
+  $('preset-description').hidden = false;
   $('preset-description').textContent = 'Custom initial condition';
   apply();
 };
@@ -459,8 +481,7 @@ function frame(stamp) {
 }
 
 new ResizeObserver(draw).observe($('phase'));
-apply();
 requestAnimationFrame(frame);
 
-$('show-grid').onchange=draw;
-$('h').oninput=draw;
+$('show-grid').onchange = draw;
+$('h').oninput = draw;

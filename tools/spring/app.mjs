@@ -27,7 +27,7 @@ const fields=[
   {id:'duration',key:'duration',label:'Duration',min:.1,max:120}
 ];
 const chart={left:96,top:22,width:484,height:244};
-const diagram={equilibrium:370,travel:160,pistonRest:112,pistonStroke:28,housingEnd:70,damperAnchor:170};
+const diagram={equilibrium:370,travel:160,pistonRest:112,pistonStroke:28,housingEnd:70};
 let settings={...presets.forced},model=createOscillator(settings),time=0,running=false,lastFrame=null,frameId=null,lastTextUpdate=-Infinity,yLimit=1.5,animationExtent=1.25;
 const format=(value,digits=3)=>{if(Math.abs(value)<.5*10**-digits)value=0;return value.toFixed(digits);};
 const compact=value=>Number(value.toPrecision(4)).toString();
@@ -109,10 +109,6 @@ function render(forceText=false){
   $('piston-face').setAttribute('transform',`translate(${face} 0)`);
   $('piston-rod').setAttribute('width',face-5-diagram.housingEnd);
   $('spring-coil').setAttribute('d',springPath(anchor,end,153));
-  const damperStart=diagram.damperAnchor+(end-diagram.damperAnchor)*.42,damperEnd=diagram.damperAnchor+(end-diagram.damperAnchor)*.64,piston=diagram.damperAnchor+(end-diagram.damperAnchor)*.53;
-  $('damper-left').setAttribute('d',`M${diagram.damperAnchor} 193H${damperStart}M${damperEnd} 185H${damperStart}V201H${damperEnd}`);
-  $('damper-right').setAttribute('d',`M${piston} 187V199M${piston} 193H${end}`);
-  $('damper').setAttribute('opacity',settings.gamma===0?'0.22':'1');
   if(settings.A>0){
     $('force-arrow').setAttribute('x1',diagram.pistonRest);$('force-arrow').setAttribute('x2',face);
     $('force-arrow').setAttribute('visibility',Math.abs(stroke)<.15?'hidden':'visible');
@@ -150,6 +146,8 @@ function applyParameters(values){
   $('regime').textContent=regimes[model.regime].label+(settings.A>0?' · Forced':'');
   $('regime-description').textContent=settings.A>0?(model.gamma===0&&Math.abs(settings.omega-model.omega0)<1e-10*model.omega0?'Resonance: oscillations grow with time.':'The piston and mass can be out of phase.'):regimes[model.regime].description;
   $('forcing-visual').toggleAttribute('hidden',settings.A===0);$('force-caption').toggleAttribute('hidden',settings.A===0);
+  // Half the maximum tint at critical damping (ζ = 1).
+  $('damping-film').setAttribute('opacity',0.6*model.zeta/(1+model.zeta));
   $('critical-value').textContent=`${compact(model.criticalDamping)} N·s/m`;
   $('ratio-value').textContent=format(model.zeta,3);$('frequency-value').textContent=`${compact(model.omega0)} rad/s`;
   $('piston-amplitude').textContent=compact(settings.A/settings.k);

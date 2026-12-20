@@ -13,7 +13,7 @@ permalink: /tools/spring/
   <link rel="canonical" href="{{ '/tools/spring/' | absolute_url }}">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=piston-1">
-  <script type="module" src="./app.mjs?v=piston-1"></script>
+  <script type="module" src="./app.mjs?v=film-1"></script>
 </head>
 <body>
   <header class="page-header">
@@ -127,7 +127,7 @@ permalink: /tools/spring/
           <div class="panel-heading"><h2 id="spring-title">Spring motion</h2><span class="mini-label">Horizontal motion</span></div>
           <svg id="spring" viewBox="0 0 600 320" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
             <title id="spring-svg-title">Animated piston-driven mass–spring system</title>
-            <desc id="spring-svg-desc">A piston moves the left spring attachment, driving a mass that slides left and right. The damper is anchored to the fixed base. The purple indicator shows piston displacement. The dashed line marks the mass's equilibrium position.</desc>
+            <desc id="spring-svg-desc">A piston moves the left spring attachment, driving a mass that slides left and right. An amber film darkens as the damping ratio increases. The purple indicator shows piston displacement. The dashed line marks the mass's equilibrium position.</desc>
             <defs>
               <linearGradient id="mass-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b7a65"/><stop offset="1" stop-color="#245644"/></linearGradient>
               <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7ded8"/><stop offset="1" stop-color="#f3f5f2"/></linearGradient>
@@ -147,8 +147,7 @@ permalink: /tools/spring/
             <rect x="20" y="222" width="541" height="8" rx="3" fill="url(#rail-fill)"/>
             <line x1="20" x2="561" y1="222" y2="222" stroke="#a7b6ac" stroke-width="1.5"/>
             <path id="spring-coil" d="" fill="none" stroke="#3a6b59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-            <g id="damper" stroke="#889b8e" stroke-width="2" fill="none"><path d="M170 187V222M163 222H177"/><path id="damper-left"/><path id="damper-right"/></g>
-            <text x="212" y="126" class="diagram-label math">k</text><text x="181" y="212" class="diagram-label math">γ</text>
+            <text x="212" y="126" class="diagram-label math">k</text>
             <g id="mass-group" transform="translate(370 0)">
               <ellipse cx="0" cy="222" rx="47" ry="5" fill="#284e3c" opacity="0.08"/>
               <circle cx="-23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/><circle cx="23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/>
@@ -158,6 +157,7 @@ permalink: /tools/spring/
               <text id="mass-label" x="0" y="177" text-anchor="middle" fill="#fff" class="mass-label">m</text>
               <circle cx="0" cy="240" r="4.5" class="tracking-dot"/>
             </g>
+            <rect id="damping-film" x="12" y="107" width="568" height="126" rx="9" fill="#ac641d" opacity="0" pointer-events="none"/>
             <g id="forcing-visual">
               <line id="force-connector" x1="140" x2="140" y1="98" y2="111" stroke="#8657a6" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
               <line id="force-arrow" x1="112" x2="140" y1="94" y2="94" stroke="#8657a6" stroke-width="2" stroke-linecap="round" marker-end="url(#force-arrowhead)"/>
@@ -166,7 +166,7 @@ permalink: /tools/spring/
             <g id="displacement-axis"></g>
             <text x="370" y="309" text-anchor="middle" class="axis-title">Mass displacement x (m)</text>
           </svg>
-          <p class="panel-caption">The spring follows the piston face; the damper is fixed to the base.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> piston displacement <i>y</i><sub>p</sub>(<i>t</i>).</span></p>
+          <p class="panel-caption">The amber film represents a viscous fluid like molasses. It darkens as the damping ratio <i>ζ</i> increases.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> piston displacement <i>y</i><sub>p</sub>(<i>t</i>).</span></p>
         </section>
       </div>
       <p class="page-note">The piston moves as <span class="math"><i>y</i><sub>p</sub>(<i>t</i>) = (<i>A/k</i>) cos(<i>ωt</i>)</span>, giving <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>k</i>(<i>x</i> − <i>y</i><sub>p</sub>) = 0</span>. Both views use the exact solution. Piston and mass motion share the same displacement scale.</p>

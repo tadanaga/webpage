@@ -6,7 +6,7 @@
 // The id "custom" is reserved for visitors who edit the form.
 //
 // Set this to the id of the example students should see when the page opens.
-export const defaultPresetId = 'forced';
+export const defaultPresetId = 'undamped';
 
 // Equation: m x″ + gamma x′ + k x = A cos(omega t)
 //   m        mass (kg)                    0.1 to 100

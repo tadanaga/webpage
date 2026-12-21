@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" class="js"{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  {% include head/custom.html %}
+
+  <style>
+    /* Keep the normal site navigation, but leave the tools' form controls
+       and charts independent of the academic theme's page styles. */
+    @import url("{{ '/assets/css/main.css' | relative_url }}") layer(site);
+    @layer site {
+      #tool-page, #tool-page :where(*:not(svg, svg *)) { all: revert-layer; }
+    }
+  </style>
+  {% for stylesheet in page.tool_styles %}
+    <link rel="stylesheet" href="{{ stylesheet | relative_url }}?v=nav-1">
+  {% endfor %}
+  <link rel="stylesheet" href="{{ '/tools/shared/page.css' | relative_url }}?v=nav-1">
+</head>
+<body>
+  {% include masthead.html %}
+
+  <div id="tool-page">
+    <header class="tool-header">
+      <div class="tool-container">
+        <nav aria-label="Related resources">
+          <a href="{{ '/tools/' | relative_url }}">All tools</a>
+          <a href="{{ '/teaching/math-316/' | relative_url }}">MATH 316 course</a>
+          {% if page.related_url %}
+            <a href="{{ page.related_url | relative_url }}">{{ page.related_label }}</a>
+          {% endif %}
+        </nav>
+        <p class="tool-topic">{{ page.topic }} · Differential equations</p>
+        <h1>{{ page.title }}</h1>
+        <p class="tool-intro">{{ page.description }}</p>
+        <p class="tool-equation" aria-label="{{ page.equation_label | escape }}">{{ page.equation }}</p>
+      </div>
+    </header>
+
+    <div class="tool-container">
+      {{ content }}
+    </div>
+  </div>
+
+  {% include scripts.html %}
+</body>
+</html>

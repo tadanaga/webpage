@@ -60,14 +60,14 @@ function exportTikz(geometry, options) {
   out.push(String.raw`\end{tikzpicture}`);
   return out.join('\n');
 }
-function exportOptions(){return {width:$('export-width').value,field:$('export-field').checked,dots:$('export-dots').checked,nullclines:$('export-nullclines')?.checked||false,eigen:$('export-eigen')?.checked||false,grid:$('export-grid').checked};}
-function prepareTikz(){$('tikz-output').value='';const code=exportTikz(scene,exportOptions());$('tikz-output').value=code;return code;}
-$('copy-tikz').onclick=async()=>{try{const code=prepareTikz();if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(code);$('export-status').textContent='TikZ copied. Add tikz and the arrows.meta,decorations.markings libraries to your preamble.';}catch(e){if($('tikz-output').value){$('tikz-output').closest('details').open=true;$('tikz-output').select();$('export-status').textContent='Select and copy the generated code below. '+e.message;}else $('export-status').textContent=e.message;}};
-$('download-tikz').onclick=()=>{try{const code=prepareTikz(),text=String.raw`\documentclass[tikz,border=5pt]{standalone}
+function exportOptions(){return {width:byId('export-width').value,field:byId('export-field').checked,dots:byId('export-dots').checked,nullclines:byId('export-nullclines')?.checked||false,eigen:byId('export-eigen')?.checked||false,grid:byId('export-grid').checked};}
+function prepareTikz(){byId('tikz-output').value='';const code=exportTikz(scene,exportOptions());byId('tikz-output').value=code;return code;}
+byId('copy-tikz').onclick=async()=>{try{const code=prepareTikz();if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(code);byId('export-status').textContent='TikZ copied. Add tikz and the arrows.meta,decorations.markings libraries to your preamble.';}catch(e){if(byId('tikz-output').value){byId('tikz-output').closest('details').open=true;byId('tikz-output').select();byId('export-status').textContent='Select and copy the generated code below. '+e.message;}else byId('export-status').textContent=e.message;}};
+byId('download-tikz').onclick=()=>{try{const code=prepareTikz(),text=String.raw`\documentclass[tikz,border=5pt]{standalone}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,decorations.markings}
 \begin{document}
 `+code+String.raw`
 \end{document}
-`,url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download=(scene.filename||'ode-figure')+'.tex';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('export-status').textContent='Downloaded '+(scene.filename||'ode-figure')+'.tex.';}catch(e){$('export-status').textContent=e.message;}};
+`,url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download=(scene.filename||'ode-figure')+'.tex';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);byId('export-status').textContent='Downloaded '+(scene.filename||'ode-figure')+'.tex.';}catch(e){byId('export-status').textContent=e.message;}};
 

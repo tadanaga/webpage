@@ -2,8 +2,8 @@
 
 // Edit the classroom examples in presets.mjs. The parser and integrator
 // are in core.js. This file handles the form, plot and initial conditions.
-const $ = id => document.getElementById(id);
-const canvas = $('canvas');
+const byId = id => document.getElementById(id);
+const canvas = byId('canvas');
 const ctx = canvas.getContext('2d');
 const ids = ['f', 'tmin', 'tmax', 'xmin', 'xmax', 'h'];
 
@@ -15,23 +15,23 @@ let seeds = [];  // Initial conditions, each stored as [t0, x0]
 // Examples and form validation ---------------------------------------------
 
 function loadPreset(preset) {
-  $('kind').textContent = preset.label;
+  byId('kind').textContent = preset.label;
   apply();
 }
 
 // Accept constants such as pi/2, but reject bounds depending on t or x.
 function readConstant(id) {
-  return expression($(id).value)(NaN, NaN);
+  return expression(byId(id).value)(NaN, NaN);
 }
 
 function apply() {
   try {
-    const f = expression($('f').value);
+    const f = expression(byId('f').value);
     const bounds = ['tmin', 'tmax', 'xmin', 'xmax'].map(readConstant);
     const [tmin, tmax, xmin, xmax] = bounds;
     const tSpan = tmax - tmin;
     const xSpan = xmax - xmin;
-    const h = Number($('h').value);
+    const h = Number(byId('h').value);
 
     if (!bounds.every(Number.isFinite) || Math.max(...bounds.map(Math.abs)) > 1e5 ||
         Math.min(tSpan, xSpan) < 1e-6) {
@@ -41,32 +41,32 @@ function apply() {
       throw Error('Choose positive field spacing with at most 12000 samples.');
     }
 
-    state = { f, bounds, h, inputs: ids.map(id => $(id).value.trim()) };
+    state = { f, bounds, h, inputs: ids.map(id => byId(id).value.trim()) };
     seeds = [];
-    $('error').textContent = '';
+    byId('error').textContent = '';
     draw();
   } catch (error) {
-    $('error').textContent = error.message;
+    byId('error').textContent = error.message;
   }
 }
 
 function addSeed(seed) {
-  if (!state || !ids.every((id, i) => $(id).value.trim() === state.inputs[i])) {
-    $('error').textContent = 'Press Update plot to apply the edited equation and bounds first.';
+  if (!state || !ids.every((id, i) => byId(id).value.trim() === state.inputs[i])) {
+    byId('error').textContent = 'Press Update plot to apply the edited equation and bounds first.';
     return;
   }
   const [tmin, tmax, xmin, xmax] = state.bounds;
   const [t, x] = seed;
   if (!seed.every(Number.isFinite) || t < tmin || t > tmax || x < xmin || x > xmax) {
-    $('error').textContent = 'Choose an initial condition inside the displayed window.';
+    byId('error').textContent = 'Choose an initial condition inside the displayed window.';
     return;
   }
   if (seeds.length >= 30) {
-    $('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
+    byId('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
     return;
   }
   seeds.push(seed);
-  $('error').textContent = '';
+  byId('error').textContent = '';
   draw();
 }
 
@@ -244,36 +244,36 @@ function draw() {
   let status = seeds.length + ' initial condition' + (seeds.length === 1 ? '.' : 's.');
   if (omitted) status += ' Undefined slopes omitted at ' + omitted + ' samples.';
   if (limited) status += ' Some branches stopped at an undefined value or solver limit.';
-  $('status').textContent = status;
+  byId('status').textContent = status;
 }
 
 // Form and plot events -----------------------------------------------------
 
-$('controls').onsubmit = event => {
+byId('controls').onsubmit = event => {
   event.preventDefault();
   apply();
 };
 
 for (const id of ids) {
-  $(id).oninput = () => {
-    $('preset').value = 'custom';
-    $('kind').textContent = 'Custom equation';
-    $('preset-description').hidden = false;
-    $('preset-description').textContent =
+  byId(id).oninput = () => {
+    byId('preset').value = 'custom';
+    byId('kind').textContent = 'Custom equation';
+    byId('preset-description').hidden = false;
+    byId('preset-description').textContent =
       'Press Update plot after editing. Then click the field to compare solutions from different initial conditions.';
   };
 }
 
-$('clear').onclick = () => {
+byId('clear').onclick = () => {
   seeds = [];
   draw();
 };
 
-$('add').onclick = () => {
+byId('add').onclick = () => {
   try {
     addSeed([readConstant('t0'), readConstant('x0')]);
   } catch (error) {
-    $('error').textContent = error.message;
+    byId('error').textContent = error.message;
   }
 };
 
@@ -287,6 +287,6 @@ canvas.onclick = event => {
   addSeed([t, x]);
 };
 
-$('show-grid').onchange = draw;
-$('show-field').onchange = draw;
+byId('show-grid').onchange = draw;
+byId('show-field').onchange = draw;
 new ResizeObserver(draw).observe(canvas);

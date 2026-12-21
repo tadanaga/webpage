@@ -4,7 +4,7 @@
 /* ------------------------------------------------------------------ *
  * Setup and state
  * ------------------------------------------------------------------ */
-const $ = id => document.getElementById(id);
+const byId = id => document.getElementById(id);
 const ids = ['omega', 'gamma', 'theta0', 'thetaDot0', 'duration'];
 
 let simulation;       // { p, data, step } from the last successful apply()
@@ -67,15 +67,15 @@ function current() {
  * ------------------------------------------------------------------ */
 function pause() {
   playing = false;
-  $('play').textContent = 'Play';
+  byId('play').textContent = 'Play';
 }
 
 function apply() {
   try {
-    const p = Object.fromEntries(ids.map(id => [id, Number($(id).value)]));
+    const p = Object.fromEntries(ids.map(id => [id, Number(byId(id).value)]));
 
     for (const id of ids) {
-      const el = $(id);
+      const el = byId(id);
       if (
         el.value.trim() === '' ||
         !Number.isFinite(p[id]) ||
@@ -90,12 +90,12 @@ function apply() {
     simulation = next;
     pause();
     time = 0;
-    $('seek').max = p.duration;
-    $('error').textContent = '';
+    byId('seek').max = p.duration;
+    byId('error').textContent = '';
 
     // Damping regime of the linearization about the downward equilibrium
     const ratio = p.gamma / (2 * p.omega);
-    $('regime').textContent =
+    byId('regime').textContent =
       ratio === 0 ? 'Undamped'
       : Math.abs(ratio - 1) < 1e-7 ? 'Critical damping (linearized)'
       : ratio < 1 ? 'Underdamped (linearized)'
@@ -103,7 +103,7 @@ function apply() {
 
     draw();
   } catch (e) {
-    $('error').textContent = e.message;
+    byId('error').textContent = e.message;
   }
 }
 
@@ -113,7 +113,7 @@ function apply() {
 
 // Size a canvas for the device pixel ratio and return its 2D context
 function surface(id) {
-  const canvas = $(id);
+  const canvas = byId(id);
   const r = canvas.getBoundingClientRect();
   const dpr = devicePixelRatio || 1;
   canvas.width = r.width * dpr;
@@ -195,7 +195,7 @@ function dot(q, x, y, color, r = 4, fill = true) {
 // Both canvases and the TikZ export show the same portion of the motion.
 function visibleRows(now) {
   const { data, step } = simulation;
-  if (!$('reveal').checked) return data;
+  if (!byId('reveal').checked) return data;
   const end = Math.min(data.length - 1, Math.floor(time / step));
   return [...data.slice(0, end + 1), now];
 }
@@ -234,7 +234,7 @@ function drawPhaseField(q, parameters, spacing) {
     }
   }
   ToolUI.legend(0, maxSpeed);
-  if (!$('field').checked) return;
+  if (!byId('field').checked) return;
 
   const length = 0.65 * Math.min(step * w / width, step * h / height);
   const head = Math.min(4, length * 0.35);
@@ -291,9 +291,9 @@ function draw() {
   const q = chart('phase', [xmin, xmax, -vmax, vmax], 'θ', 'θ′', true);
   phaseView = { ...q };
 
-  const spacing = Number($('h').value);
+  const spacing = Number(byId('h').value);
   if (!Number.isFinite(spacing) || spacing < 0.2 || spacing > 5) {
-    $('error').textContent = 'Choose grid spacing from 0.2 to 5.';
+    byId('error').textContent = 'Choose grid spacing from 0.2 to 5.';
     q.ctx.restore();
     return;
   }
@@ -333,9 +333,9 @@ function draw() {
 
   // ---- Pendulum and readouts ----
   drawPendulum(now[1]);
-  $('clock').textContent = 't = ' + time.toFixed(2) + ' s';
-  $('seek').value = time;
-  $('readout').textContent =
+  byId('clock').textContent = 't = ' + time.toFixed(2) + ' s';
+  byId('seek').value = time;
+  byId('readout').textContent =
     'θ = ' + now[1].toFixed(3) + ' rad     θ′ = ' + now[2].toFixed(3) + ' rad/s';
 }
 
@@ -393,7 +393,7 @@ function drawPendulum(theta) {
 /* ------------------------------------------------------------------ *
  * Event wiring
  * ------------------------------------------------------------------ */
-$('controls').onsubmit = e => {
+byId('controls').onsubmit = e => {
   e.preventDefault();
   apply();
 };
@@ -405,15 +405,15 @@ function loadPreset() {
 
 // Editing any field switches the preset menu to "Custom parameters" and pauses
 ids.forEach(id => {
-  $(id).oninput = () => {
-    $('preset').value = 'custom';
-    $('preset-description').hidden = false;
-    $('preset-description').textContent = 'Custom parameters';
+  byId(id).oninput = () => {
+    byId('preset').value = 'custom';
+    byId('preset-description').hidden = false;
+    byId('preset-description').textContent = 'Custom parameters';
     pause();
   };
 });
 
-$('play').onclick = () => {
+byId('play').onclick = () => {
   if (!simulation) return;
   if (playing) {
     pause();
@@ -422,28 +422,28 @@ $('play').onclick = () => {
   if (time >= simulation.p.duration) time = 0;
   playing = true;
   last = performance.now();
-  $('play').textContent = 'Pause';
+  byId('play').textContent = 'Pause';
 };
 
-$('restart').onclick = () => {
+byId('restart').onclick = () => {
   pause();
   time = 0;
   draw();
 };
 
-$('seek').oninput = () => {
+byId('seek').oninput = () => {
   pause();
-  time = Number($('seek').value);
+  time = Number(byId('seek').value);
   draw();
 };
 
-$('reveal').onchange = draw;
-$('field').onchange = draw;
+byId('reveal').onchange = draw;
+byId('field').onchange = draw;
 
 // Click the phase plane to set the initial angle and angular velocity
-$('phase').onclick = e => {
+byId('phase').onclick = e => {
   if (!phaseView) return;
-  const r = $('phase').getBoundingClientRect();
+  const r = byId('phase').getBoundingClientRect();
   const { left, top, w, h, bounds: [a, b, c, d] } = phaseView;
   const X = e.clientX - r.left;
   const Y = e.clientY - r.top;
@@ -454,15 +454,15 @@ $('phase').onclick = e => {
   const y = d - (Y - top) / h * (d - c);
 
   if (Math.abs(x) > 30 || Math.abs(y) > 30) {
-    $('error').textContent = 'Choose an initial angle and velocity between −30 and 30.';
+    byId('error').textContent = 'Choose an initial angle and velocity between −30 and 30.';
     return;
   }
 
-  $('theta0').value = x.toFixed(5);
-  $('thetaDot0').value = y.toFixed(5);
-  $('preset').value = 'custom';
-  $('preset-description').hidden = false;
-  $('preset-description').textContent = 'Custom initial condition';
+  byId('theta0').value = x.toFixed(5);
+  byId('thetaDot0').value = y.toFixed(5);
+  byId('preset').value = 'custom';
+  byId('preset-description').hidden = false;
+  byId('preset-description').textContent = 'Custom initial condition';
   apply();
 };
 
@@ -471,7 +471,7 @@ function frame(stamp) {
   if (playing && simulation) {
     time = Math.min(
       simulation.p.duration,
-      time + Math.min(.1, (stamp - last) / 1000) * Number($('speed').value)
+      time + Math.min(.1, (stamp - last) / 1000) * Number(byId('speed').value)
     );
     last = stamp;
     draw();
@@ -480,8 +480,8 @@ function frame(stamp) {
   requestAnimationFrame(frame);
 }
 
-new ResizeObserver(draw).observe($('phase'));
+new ResizeObserver(draw).observe(byId('phase'));
 requestAnimationFrame(frame);
 
-$('show-grid').onchange = draw;
-$('h').oninput = draw;
+byId('show-grid').onchange = draw;
+byId('h').oninput = draw;

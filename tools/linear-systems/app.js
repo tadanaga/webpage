@@ -2,8 +2,8 @@
 /* ------------------------------------------------------------------ *
  * Setup and state
  * ------------------------------------------------------------------ */
-const $ = id => document.getElementById(id);
-const canvas = $('canvas');
+const byId = id => document.getElementById(id);
+const canvas = byId('canvas');
 const ctx = canvas.getContext('2d');
 
 let seeds = [];   // initial conditions added by clicking
@@ -13,7 +13,7 @@ const ids = ['a', 'b', 'c', 'd'];
 
 // Matrix entries from the form; blank fields become NaN
 function matrix() {
-  return ids.map(id => $(id).value.trim() === '' ? NaN : Number($(id).value));
+  return ids.map(id => byId(id).value.trim() === '' ? NaN : Number(byId(id).value));
 }
 
 /* ------------------------------------------------------------------ *
@@ -95,25 +95,25 @@ function draw() {
   const A = matrix();
   if (A.some(x => !Number.isFinite(x) || Math.abs(x) > 1e6)) {
     scene = undefined;
-    $('portrait-help').textContent = 'Enter a valid matrix to see its eigenvalue conditions and phase-portrait behavior.';
-    $('error').textContent = 'Enter four finite matrix entries between −1,000,000 and 1,000,000.';
+    byId('portrait-help').textContent = 'Enter a valid matrix to see its eigenvalue conditions and phase-portrait behavior.';
+    byId('error').textContent = 'Enter four finite matrix entries between −1,000,000 and 1,000,000.';
     return;
   }
-  const L = Number($('L').value);
-  const h = Number($('h').value);
+  const L = Number(byId('L').value);
+  const h = Number(byId('h').value);
   if (!Number.isFinite(L) || L < 0.1 || L > 15 ||
       !Number.isFinite(h) || h < 0.1 || h > 5 ||
       Math.ceil(2 * L / h + 1) ** 2 > 12000) {
     scene = undefined;
-    $('error').textContent =
+    byId('error').textContent =
       'Choose a window half-width from 0.1 to 15 and spacing from 0.1 to 5 (at most 12000 arrows).';
     return;
   }
 
-  $('error').textContent = '';
+  byId('error').textContent = '';
   const [a, b, c, d] = A;
-  $('lv').textContent = L;
-  $('hv').textContent = h;
+  byId('lv').textContent = L;
+  byId('hv').textContent = h;
 
   // ---- Canvas setup ----
   const rect = canvas.getBoundingClientRect();
@@ -207,16 +207,16 @@ function draw() {
   // ---- Classification and eigenvalue readout ----
   const meta = info(A);
   scene.isolated = Math.abs(meta.det) > 1e-12 * Math.max(1, ...A.map(x=>x*x));
-  $('kind').textContent = meta.kind;
+  byId('kind').textContent = meta.kind;
 
   const eig = meta.disc >= 0
     ? [(meta.t + Math.sqrt(meta.disc)) / 2, (meta.t - Math.sqrt(meta.disc)) / 2]
     : null;
-  $('eig').textContent = eig
+  byId('eig').textContent = eig
     ? 'λ₁ = ' + meta.fmt(eig[0]) + '     λ₂ = ' + meta.fmt(eig[1])
     : 'λ = ' + meta.fmt(meta.t / 2) + ' ± ' + meta.fmt(Math.sqrt(-meta.disc) / 2) + 'i';
 
-  $('portrait-help').textContent = portraitExplanation(A, meta, eig);
+  byId('portrait-help').textContent = portraitExplanation(A, meta, eig);
 
   // Everything below is clipped to the plot area
   ctx.save();
@@ -225,7 +225,7 @@ function draw() {
   ctx.clip();
 
   // ---- Real eigendirections (dashed lines) ----
-  if ($('eigen').checked && eig) {
+  if (byId('eigen').checked && eig) {
     for (const lam of eig) {
       // Pick the better-conditioned of the two eigenvector formulas
       let v = Math.abs(b) + Math.abs(lam - a) > Math.abs(lam - d) + Math.abs(c)
@@ -257,7 +257,7 @@ function draw() {
       const v = c * x + d * y;
       const m = Math.hypot(u, v);
       if (m > 1e-12 && ToolUI.field()) {
-        const scale = .65 * h / ($('normalized').checked ? m : maxM);
+        const scale = .65 * h / (byId('normalized').checked ? m : maxM);
         scene.field.push([[x-u*scale/2,y-v*scale/2],[x+u*scale/2,y+v*scale/2]]);
         arrow(x-u*scale/2, y-v*scale/2, u * scale, v * scale, ToolUI.color(m,0,maxM));
       }
@@ -334,39 +334,39 @@ function loadPreset() {
 }
 
 for (const id of ids) {
-  $(id).addEventListener('input', () => {
-    $('preset').value = 'custom';
-    $('preset-description').hidden = true;
+  byId(id).addEventListener('input', () => {
+    byId('preset').value = 'custom';
+    byId('preset-description').hidden = true;
     draw();
   });
 }
 
 for (const id of ['h', 'L', 'normalized', 'eigen']) {
-  $(id).addEventListener('input', draw);
+  byId(id).addEventListener('input', draw);
 }
-$('show-grid').onchange = draw;
-$('show-field').onchange = draw;
+byId('show-grid').onchange = draw;
+byId('show-field').onchange = draw;
 
 function addSeed(x, y) {
   if (seeds.length >= 30) {
-    $('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
+    byId('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
     return;
   }
   seeds.push([x, y]);
   draw();
 }
 
-$('clear').onclick = () => {
+byId('clear').onclick = () => {
   seeds = [];
   draw();
 };
 
-$('add').onclick = () => {
-  const inputs = [$('x0').value.trim(), $('y0').value.trim()];
+byId('add').onclick = () => {
+  const inputs = [byId('x0').value.trim(), byId('y0').value.trim()];
   const [x, y] = inputs.map(Number);
   if (inputs.includes('') || ![x, y].every(Number.isFinite) ||
-      Math.max(Math.abs(x), Math.abs(y)) > Number($('L').value)) {
-    $('error').textContent = 'Enter an initial condition inside the window.';
+      Math.max(Math.abs(x), Math.abs(y)) > Number(byId('L').value)) {
+    byId('error').textContent = 'Enter an initial condition inside the window.';
     return;
   }
   addSeed(x, y);

@@ -1,419 +1,119 @@
 ---
-layout: null
+layout: tool
 permalink: /tools/scalar-ode/
+title: Scalar ODE Explorer
+topic: First-order equations
+description: Choose an initial condition and compare solution curves on a direction field.
+equation: <i>x</i>′ = <i>f</i>(<i>x</i>, <i>t</i>)
+equation_label: x prime equals f of x and t
+tool_styles:
+- /tools/shared/explorers.css
+- /tools/shared/ui.css
 ---
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scalar ODE Explorer</title><style>
-    /* ---------- Base ---------- */
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #f5f4ef;
-      color: #203634;
-      font: 16px system-ui, sans-serif;
-    }
-
-    header {
-      padding: 32px 5vw 23px;
-      border-bottom: 1px solid #d9ded7;
-    }
-
-    small,
-    .eyebrow {
-      text-transform: uppercase;
-      letter-spacing: .14em;
-      font-size: 11px;
-      font-weight: 700;
-      color: #57756b;
-    }
-
-    h1 {
-      font: normal 38px Georgia, serif;
-      margin: 10px 0;
-    }
-
-    header p {
-      color: #63716c;
-      margin: 0;
-      line-height: 1.5;
-    }
-
-    /* ---------- Layout ---------- */
-    main {
-      display: grid;
-      grid-template-columns: 290px 1fr;
-      gap: 24px;
-      padding: 26px 5vw;
-      max-width: 1600px;
-      margin: auto;
-    }
-
-    aside,
-    .plot {
-      background: #fff;
-      border: 1px solid #dce1da;
-      border-radius: 14px;
-    }
-
-    aside {
-      padding: 23px;
-      align-self: start;
-    }
-
-    h2 {
-      font-size: 16px;
-      margin: 0 0 18px;
-    }
-
-    .matrix {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      border-left: 2px solid #345f54;
-      border-right: 2px solid #345f54;
-      padding: 8px 12px;
-      margin: 12px 0 22px;
-    }
-
-    /* ---------- Form controls ---------- */
-    input[type=number] {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #cdd8cf;
-      border-radius: 6px;
-      font: 18px ui-monospace, monospace;
-      color: #234e42;
-      background: #f8faf7;
-    }
-
-    label {
-      font-size: 13px;
-      display: block;
-      margin: 17px 0 7px;
-    }
-
-    select,
-    button {
-      font: inherit;
-      border: 1px solid #cdd8cf;
-      border-radius: 6px;
-      padding: 9px;
-      background: white;
-      color: #284e42;
-    }
-
-    select {
-      width: 100%;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #eaf2ec;
-    }
-
-    input[type=range] {
-      width: 100%;
-      accent-color: #326c56;
-    }
-
-    .check {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* ---------- Plot panel ---------- */
-    .plot {
-      padding: 20px;
-      min-width: 0;
-    }
-
-    .plothead {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .plothead h2 {
-      margin: 0;
-      font: 23px Georgia, serif;
-    }
-
-    .badge {
-      font-size: 12px;
-      background: #edf3eb;
-      padding: 7px 12px;
-      border-radius: 20px;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 550px;
-      touch-action: none;
-      cursor: crosshair;
-      margin-top: 15px;
-    }
-
-    .help {
-      font-size: 13px;
-      color: #687b72;
-      line-height: 1.6;
-    }
-
-    .foot {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      border-top: 1px solid #e5e9e2;
-      padding-top: 16px;
-    }
-
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #648ca3;
-      margin-right: 7px;
-    }
-
-    .orange {
-      background: #c17443;
-    }
-
-    #error {
-      color: #a53d31;
-      font-size: 13px;
-    }
-
-    #eig {
-      font: 14px ui-monospace, monospace;
-      margin-top: 18px;
-      line-height: 1.7;
-    }
-
-    button.primary {
-      background: #285f4b;
-      color: white;
-      border-color: #285f4b;
-    }
-
-    /* ---------- Narrow screens ---------- */
-    @media (max-width: 800px) {
-      main {
-        grid-template-columns: 1fr;
-        padding: 18px;
-      }
-
-      header {
-        padding: 22px;
-      }
-
-      h1 {
-        font-size: 30px;
-      }
-
-      canvas {
-        height: 440px;
-      }
-
-      aside {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0 20px;
-      }
-
-      aside h2,
-      aside .help,
-      aside #error {
-        grid-column: 1 / -1;
-      }
-
-      .matrix {
-        margin: 0;
-      }
-
-      #eig {
-        grid-column: 1 / -1;
-      }
-    }
-
-    /* ---------- Text inputs, bounds, legend ---------- */
-    input[type=text] {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #cdd8cf;
-      border-radius: 6px;
-      font: 16px monospace;
-      background: #f8faf7;
-      color: #234e42;
-    }
-
-    .bounds {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    button {
-      margin-top: 10px;
-    }
-
-    #scale {
-      height: 12px;
-      background: linear-gradient(90deg, #433b87, #287d8e, #34b679, #f4dd51);
-      border-radius: 6px;
-      margin-top: 15px;
-    }
-
-    .scale-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-    }
-
-    aside form {
-      grid-column: 1 / -1;
-    }
-
-    #status {
-      font-size: 13px;
-      color: #687b72;
-    }
-    .export-panel {margin-top:24px;border-top:1px solid #dce1da;padding-top:20px}
-    .export-options {display:flex;gap:16px;flex-wrap:wrap;align-items:end}
-    .export-options input[type=number] {width:100px}
-    #tikz-output {width:100%;height:180px;font:12px monospace;white-space:pre;margin-top:12px}
-  
-.export-panel{margin-top:24px;border-top:1px solid #dce1da;padding-top:20px}.export-options{display:flex;gap:16px;flex-wrap:wrap;align-items:end}.export-options input[type=number]{width:100px}#tikz-output{width:100%;height:180px;font:12px monospace;margin-top:12px}.seed-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}canvas{touch-action:manipulation}
-  </style>
-  <link rel="stylesheet" href="../shared/ui.css">
-</head>
-<body>
-  <header>
-    <nav aria-label="Tool navigation" style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:18px">
-      <a href="{{ '/tools/' | relative_url }}">← All tools</a>
-      <a href="{{ '/teaching/math-316/' | relative_url }}">MATH 316 course</a>
-    </nav>
-    <div class="eyebrow">First-order equations · interactive mathematics
+<main>
+  <aside>
+    <form id="controls">
+      <h2>Define your equation</h2>
+      <label for="f">x′ = f(x,t)</label>
+      <input id="f" type="text" spellcheck="false" maxlength="200">
+      <p class="help">Use * for multiplication and ^ for powers. Variables: x, t. Functions: sin, cos, tan, exp, log, sqrt, abs, sinh, cosh, tanh. Constants: pi, e.</p>
+      <label for="preset">Try a sample</label>
+      <!-- Edit the examples in presets.mjs. -->
+      <select id="preset">
+        <option value="custom" disabled>Custom equation</option>
+      </select>
+      <div class="bounds">
+        <div>
+          <label for="tmin">t minimum</label>
+          <input id="tmin" type="text" data-numeric>
+        </div>
+        <div>
+          <label for="tmax">t maximum</label>
+          <input id="tmax" type="text" data-numeric>
+        </div>
+        <div>
+          <label for="xmin">x minimum</label>
+          <input id="xmin" type="text" data-numeric>
+        </div>
+        <div>
+          <label for="xmax">x maximum</label>
+          <input id="xmax" type="text" data-numeric>
+        </div>
+      </div>
+      <label for="h">Grid spacing</label>
+      <input id="h" type="number" min="0.05" step="0.05">
+      <button class="primary" type="submit">Update plot</button>
+      <button id="clear" type="button">Clear solutions</button>
+      <p id="error" role="alert"></p>
+    </form>
+    <p class="help" id="preset-description"></p>
+    <h2 style="margin-top:20px">Initial condition</h2>
+    <p class="help">Click the plot or enter an exact starting point.</p>
+    <div class="seed-controls">
+      <div>
+        <label for="t0">t₀</label>
+        <input id="t0" type="text" data-numeric>
+      </div>
+      <div>
+        <label for="x0">x(t₀)</label>
+        <input id="x0" type="text" data-numeric>
+      </div>
     </div>
-    <h1>Scalar ODE Explorer</h1>
-    <p>Explore solutions of <b>x′ = f(x,t)</b>. Time t runs horizontally; x runs vertically.</p>
-  </header>
-  <main>
-    <aside>
-      <form id="controls">
-        <h2>Define your equation</h2>
-        <label for="f">x′ = f(x,t)</label>
-        <input id="f" type="text" spellcheck="false" maxlength="200">
-        <p class="help">Use * for multiplication and ^ for powers. Variables: x, t. Functions: sin, cos, tan, exp, log, sqrt, abs, sinh, cosh, tanh. Constants: pi, e.</p>
-        <label for="preset">Try a sample</label>
-        <!-- Edit the examples in presets.mjs. -->
-        <select id="preset">
-          <option value="custom" disabled>Custom equation</option>
-        </select>
-        <div class="bounds">
-          <div>
-            <label for="tmin">t minimum</label>
-            <input id="tmin" type="text" data-numeric>
-          </div>
-          <div>
-            <label for="tmax">t maximum</label>
-            <input id="tmax" type="text" data-numeric>
-          </div>
-          <div>
-            <label for="xmin">x minimum</label>
-            <input id="xmin" type="text" data-numeric>
-          </div>
-          <div>
-            <label for="xmax">x maximum</label>
-            <input id="xmax" type="text" data-numeric>
-          </div>
-        </div>
-        <label for="h">Grid spacing</label>
-        <input id="h" type="number" min="0.05" step="0.05">
-        <button class="primary" type="submit">Update plot</button>
-        <button id="clear" type="button">Clear solutions</button>
-        <p id="error" role="alert"></p>
-      </form>
-      <p class="help" id="preset-description"></p>
-      <h2 style="margin-top:20px">Initial condition</h2>
-      <p class="help">Click the plot or enter an exact starting point.</p>
-      <div class="seed-controls">
+    <button id="add" type="button">Add solution</button>
+  </aside>
+  <section class="plot">
+    <div class="plothead">
+      <h2>The solution plane</h2>
+      <span id="kind" class="badge"></span>
+    </div>
+    <canvas id="canvas" role="img" aria-label="Normalized direction field with time on the horizontal axis. Click to choose an initial condition."></canvas>
+    <div class="plot-options">
+      <label class="check">
+      <input id="show-field" type="checkbox" checked> Show direction field</label>
+      <label class="check">
+      <input id="show-grid" type="checkbox" checked> Show grid</label>
+    </div>
+    <div id="scale">
+    </div>
+    <div class="scale-labels">
+      <span id="slow"></span>
+      <span>Slope magnitude |f(x,t)|</span>
+      <span id="fast"></span>
+    </div>
+    <p class="help">Equal-length arrows show the direction (1, f(x,t)); color shows |f(x,t)|. Blue curves are numerical solutions; arrowheads show increasing time. Dots mark initial conditions.</p>
+    <p id="status" role="status" class="help"></p>
+    <p class="help">Solutions stop at the window edge, an undefined value, or the solver limit. An equilibrium solution still runs horizontally as time increases.</p>
+    <section class="export-panel" aria-labelledby="export-title">
+      <h2 id="export-title">Export TikZ</h2>
+      <p class="help">Gray field marks without arrowheads, blue solution curves with forward-time arrows, and no grid by default.</p>
+      <div class="export-options">
         <div>
-          <label for="t0">t₀</label>
-          <input id="t0" type="text" data-numeric>
+          <label for="export-width">Plot width (cm)</label>
+          <input id="export-width" type="number" min="3" max="20" step="0.5" value="10">
         </div>
-        <div>
-          <label for="x0">x(t₀)</label>
-          <input id="x0" type="text" data-numeric>
-        </div>
-      </div>
-      <button id="add" type="button">Add solution</button>
-    </aside>
-    <section class="plot">
-      <div class="plothead">
-        <h2>The solution plane</h2>
-        <span id="kind" class="badge"></span>
-      </div>
-      <canvas id="canvas" role="img" aria-label="Normalized direction field with time on the horizontal axis. Click to choose an initial condition."></canvas>
-      <div class="plot-options">
         <label class="check">
-        <input id="show-field" type="checkbox" checked> Show direction field</label>
+        <input id="export-field" type="checkbox" checked> Direction field</label>
         <label class="check">
-        <input id="show-grid" type="checkbox" checked> Show grid</label>
+        <input id="export-dots" type="checkbox"> Initial-condition dots</label>
+        <label class="check">
+        <input id="export-grid" type="checkbox"> Grid</label>
       </div>
-      <div id="scale">
-      </div>
-      <div class="scale-labels">
-        <span id="slow"></span>
-        <span>Slope magnitude |f(x,t)|</span>
-        <span id="fast"></span>
-      </div>
-      <p class="help">Equal-length arrows show the direction (1, f(x,t)); color shows |f(x,t)|. Blue curves are numerical solutions; arrowheads show increasing time. Dots mark initial conditions.</p>
-      <p id="status" role="status" class="help"></p>
-      <p class="help">Solutions stop at the window edge, an undefined value, or the solver limit. An equilibrium solution still runs horizontally as time increases.</p>
-      <section class="export-panel" aria-labelledby="export-title">
-        <h2 id="export-title">Export TikZ</h2>
-        <p class="help">Gray field marks without arrowheads, blue solution curves with forward-time arrows, and no grid by default.</p>
-        <div class="export-options">
-          <div>
-            <label for="export-width">Plot width (cm)</label>
-            <input id="export-width" type="number" min="3" max="20" step="0.5" value="10">
-          </div>
-          <label class="check">
-          <input id="export-field" type="checkbox" checked> Direction field</label>
-          <label class="check">
-          <input id="export-dots" type="checkbox"> Initial-condition dots</label>
-          <label class="check">
-          <input id="export-grid" type="checkbox"> Grid</label>
-        </div>
-        <button id="copy-tikz" type="button">Copy TikZ</button>
-        <button id="download-tikz" type="button">Download standalone .tex</button>
-        <p id="export-status" role="status" class="help"></p>
-        <details>
-          <summary>Generated TikZ</summary>
-          <textarea id="tikz-output" readonly aria-label="Generated TikZ code"></textarea>
-        </details>
-      </section>
+      <button id="copy-tikz" type="button">Copy TikZ</button>
+      <button id="download-tikz" type="button">Download standalone .tex</button>
+      <p id="export-status" role="status" class="help"></p>
+      <details>
+        <summary>Generated TikZ</summary>
+        <textarea id="tikz-output" readonly aria-label="Generated TikZ code"></textarea>
+      </details>
     </section>
-  </main>
-  <script src="../shared/ui.js"></script>
-  <script src="core.js"></script>
-  <script src="app.js?v=presets-1"></script>
-  <script src="../shared/tikz-export.js"></script>
-  <script type="module">
-    import * as examples from './presets.mjs';
-    import { setupPresets } from '../shared/preset-menu.mjs';
-    setupPresets(examples, loadPreset);
-  </script>
-</body>
-</html>
+  </section>
+</main>
+<script src="../shared/ui.js"></script>
+<script src="core.js"></script>
+<script src="app.js?v=nav-1"></script>
+<script src="../shared/tikz-export.js?v=nav-1"></script>
+<script type="module">
+  import * as examples from './presets.mjs';
+  import { setupPresets } from '../shared/preset-menu.mjs';
+  setupPresets(examples, loadPreset);
+</script>

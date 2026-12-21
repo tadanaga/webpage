@@ -105,8 +105,8 @@ function rk4(F, v, dt) {
 /* ------------------------------------------------------------------ *
  * Setup and state
  * ------------------------------------------------------------------ */
-const $ = id => document.getElementById(id);
-const canvas = $('canvas');
+const byId = id => document.getElementById(id);
+const canvas = byId('canvas');
 const ctx = canvas.getContext('2d');
 
 let state;        // { F, bounds, h, duration } from the last successful apply()
@@ -121,13 +121,13 @@ const ids = ['f', 'g', 'xmin', 'xmax', 'ymin', 'ymax', 'h', 'duration'];
  * ------------------------------------------------------------------ */
 function apply() {
   try {
-    const f = expression($('f').value);
-    const g = expression($('g').value);
+    const f = expression(byId('f').value);
+    const g = expression(byId('g').value);
     const bounds = ['xmin', 'xmax', 'ymin', 'ymax']
-      .map(id => expression($(id).value)(NaN, NaN));
+      .map(id => expression(byId(id).value)(NaN, NaN));
     const [a, b, c, d] = bounds;
-    const h = Number($('h').value);
-    const duration = Number($('duration').value);
+    const h = Number(byId('h').value);
+    const duration = Number(byId('duration').value);
 
     if (
       !bounds.every(Number.isFinite) ||
@@ -144,16 +144,16 @@ function apply() {
     }
 
     state = {
-      inputs: ids.map(id => $(id).value.trim()),
-      expressions: [$('f').value, $('g').value],
+      inputs: ids.map(id => byId(id).value.trim()),
+      expressions: [byId('f').value, byId('g').value],
       F: (x, y) => [f(x, y), g(x, y)],
       bounds, h, duration,
     };
     seeds = [];
-    $('error').textContent = '';
+    byId('error').textContent = '';
     draw();
   } catch (e) {
-    $('error').textContent = e.message;
+    byId('error').textContent = e.message;
   }
 }
 
@@ -186,7 +186,7 @@ function draw() {
     expressions: state.expressions,
     field: [], curves: [], nullclines: [],
     seeds: seeds.map(v => v.slice()),
-    pi: $('piticks').checked,
+    pi: byId('piticks').checked,
   };
 
   // Math coordinates -> canvas pixels
@@ -237,7 +237,7 @@ function draw() {
   ctx.font = '11px system-ui';
   ctx.fillStyle = '#62776a';
 
-  const dx = $('piticks').checked
+  const dx = byId('piticks').checked
     ? Math.PI * Math.max(1, Math.ceil((b - a) / (12 * Math.PI)))
     : nice(b - a);
   const dy = nice(d - c);
@@ -245,7 +245,7 @@ function draw() {
   for (let x = Math.ceil(a / dx) * dx; x <= b + 1e-8; x += dx) {
     line([x, c], [x, d], '#e9eee8');
     const n = Math.round(x / Math.PI);
-    const label = $('piticks').checked
+    const label = byId('piticks').checked
       ? (n === 0 ? '0' : n === 1 ? 'π' : n === -1 ? '−π' : n + 'π')
       : Number(x.toPrecision(4));
     ctx.fillText(label, p(x, c)[0] - 7, top + (d - c) * s + 18);
@@ -294,12 +294,12 @@ function draw() {
       arrow(x, y, u / m * h * 0.65, v / m * h * 0.65, color(hi > lo ? (m - lo) / (hi - lo) : 0.5));
     }
   }
-  $('slow').textContent = Number(lo.toPrecision(3));
-  $('fast').textContent = Number(hi.toPrecision(3));
+  byId('slow').textContent = Number(lo.toPrecision(3));
+  byId('fast').textContent = Number(hi.toPrecision(3));
 
   // ---- Nullclines ----
   // Marching triangles avoids ambiguous saddle cells in the nullcline contours.
-  if ($('nullclines').checked) {
+  if (byId('nullclines').checked) {
     const n = 100;
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < n; j++) {
@@ -402,7 +402,7 @@ function draw() {
 
   ctx.restore();
 
-  $('status').textContent =
+  byId('status').textContent =
     seeds.length + ' initial condition' + (seeds.length === 1 ? '' : 's') + '.' +
     (skipped ? ' Undefined field values omitted at ' + skipped + ' grid points.' : '') +
     (limited ? ' Some curves reached the integration step limit.' : '');
@@ -411,61 +411,61 @@ function draw() {
 /* ------------------------------------------------------------------ *
  * Event wiring
  * ------------------------------------------------------------------ */
-$('controls').onsubmit = e => {
+byId('controls').onsubmit = e => {
   e.preventDefault();
   apply();
 };
 
 // The shared menu fills the equations, window and π tick setting first.
 function loadPreset() {
-  $('kind').textContent = $('preset').selectedOptions[0].textContent;
+  byId('kind').textContent = byId('preset').selectedOptions[0].textContent;
   apply();
 }
 
 for (const id of ids) {
-  $(id).oninput = () => {
-    $('preset').value = 'custom';
-    $('kind').textContent = 'Custom system';
-    $('preset-description').hidden = true;
+  byId(id).oninput = () => {
+    byId('preset').value = 'custom';
+    byId('kind').textContent = 'Custom system';
+    byId('preset-description').hidden = true;
   };
 }
 
 for (const id of ['piticks', 'nullclines', 'show-grid', 'show-field']) {
-  $(id).onchange = draw;
+  byId(id).onchange = draw;
 }
 
-$('clear').onclick = () => {
+byId('clear').onclick = () => {
   seeds = [];
   draw();
 };
 
 // Check the plotted system before accepting a typed point or a canvas click.
 function addSeed(x, y, fromClick = false) {
-  if (!state || !ids.every((id, i) => $(id).value.trim() === state.inputs[i])) {
-    $('error').textContent = 'Press Update plot to apply the edited equation and bounds first.';
+  if (!state || !ids.every((id, i) => byId(id).value.trim() === state.inputs[i])) {
+    byId('error').textContent = 'Press Update plot to apply the edited equation and bounds first.';
     return;
   }
   const [a, b, c, d] = state.bounds;
   if (![x, y].every(Number.isFinite) || x < a || x > b || y < c || y > d) {
-    if (!fromClick) $('error').textContent = 'Enter an initial condition inside the window.';
+    if (!fromClick) byId('error').textContent = 'Enter an initial condition inside the window.';
     return;
   }
   if (seeds.length >= 30) {
-    $('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
+    byId('error').textContent = 'Clear solutions before adding more than 30 initial conditions.';
     return;
   }
   seeds.push([x, y]);
-  $('error').textContent = '';
+  byId('error').textContent = '';
   draw();
 }
 
-$('add').onclick = () => {
+byId('add').onclick = () => {
   try {
-    const x = expression($('x0').value)(NaN, NaN);
-    const y = expression($('y0').value)(NaN, NaN);
+    const x = expression(byId('x0').value)(NaN, NaN);
+    const y = expression(byId('y0').value)(NaN, NaN);
     addSeed(x, y);
   } catch (error) {
-    $('error').textContent = error.message;
+    byId('error').textContent = error.message;
   }
 };
 

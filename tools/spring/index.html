@@ -1,171 +1,151 @@
 ---
-layout: null
+layout: tool
 permalink: /tools/spring/
+title: Spring Oscillation Simulator
+topic: Spring motion
+description: Explore how damping and a moving piston drive a spring.
+equation: <i>m</i><i>x</i>″ + <i>γ</i><i>x</i>′ + <i>k</i><i>x</i> = <i>A</i> cos(<i>ωt</i>)
+equation_label: m x double prime plus gamma x prime plus k x equals A cosine omega t
+related_url: /tools/pendulum/
+related_label: Pendulum simulator
+tool_styles:
+- /tools/spring/styles.css
 ---
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#285b4b">
-  <meta name="description" content="Explore free and forced spring motion, resonance, and beats. Adjust the mass, damping, stiffness, and sinusoidal force while watching a synchronized position–time plot and mass–spring animation.">
-  <title>Spring Oscillation Simulator</title>
-  <link rel="canonical" href="{{ '/tools/spring/' | absolute_url }}">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=piston-1">
-  <script type="module" src="./app.mjs?v=presets-1"></script>
-</head>
-<body>
-  <header class="page-header">
-    <div class="header-inner">
-      <nav class="breadcrumb" aria-label="Related tools">
-        <a href="{{ '/tools/' | relative_url }}">All tools</a>
-        <a href="{{ '/teaching/math-316/' | relative_url }}">MATH 316 course</a>
-        <a href="{{ '/tools/pendulum/' | relative_url }}">Pendulum simulator</a>
-      </nav>
-      <p class="eyebrow">MOTION · SPRINGS · DIFFERENTIAL EQUATIONS</p>
-      <h1>Spring Oscillation Simulator</h1>
-      <p class="intro">One motion, two perspectives. Explore how damping and a moving piston drive a spring.</p>
-      <p class="equation" aria-label="m x double prime plus gamma x prime plus k x equals A cosine omega t"><i>m</i><i>x</i>″ + <i>γ</i><i>x</i>′ + <i>k</i><i>x</i> = <i>A</i> cos(<i>ωt</i>)</p>
-    </div>
-  </header>
+<main class="workspace">
+  <aside class="card parameter-card" aria-labelledby="parameter-title">
+    <h2 id="parameter-title" class="control-heading">Set the spring in motion</h2>
+    <form id="parameter-form" novalidate>
+      <label for="preset">Try a sample</label>
+      <!-- Edit the examples and the startup selection in presets.mjs. -->
+      <select id="preset">
+        <option value="custom" disabled>Custom parameters</option>
+      </select>
+      <p id="preset-description" class="sample-description"></p>
 
-  <main class="workspace">
-    <aside class="card parameter-card" aria-labelledby="parameter-title">
-      <h2 id="parameter-title" class="control-heading">Set the spring in motion</h2>
-      <form id="parameter-form" novalidate>
-        <label for="preset">Try a sample</label>
-        <!-- Edit the examples and the startup selection in presets.mjs. -->
-        <select id="preset">
-          <option value="custom" disabled>Custom parameters</option>
-        </select>
-        <p id="preset-description" class="sample-description"></p>
-
-        <div class="parameter-grid">
-          <div class="field"><label for="mass">Mass <i>m</i> <span>(kg)</span></label><input id="mass" name="mass" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required></div>
-          <div class="field"><label for="gamma">Damping <i>γ</i> <span>(N·s/m)</span></label><input id="gamma" name="gamma" type="number" min="0" max="100" step="0.1" inputmode="decimal" required></div>
-          <div class="field field-wide"><label for="stiffness">Spring constant <i>k</i> <span>(N/m)</span></label><input id="stiffness" name="stiffness" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required></div>
-          <div class="field"><label for="position">Initial <i>x</i> <span>(m)</span></label><input id="position" name="position" type="number" min="-10" max="10" step="0.1" inputmode="decimal" required></div>
-          <div class="field"><label for="velocity">Initial <i>x</i>′ <span>(m/s)</span></label><input id="velocity" name="velocity" type="number" min="-20" max="20" step="0.1" inputmode="decimal" required></div>
-          <div class="field field-wide"><label for="duration">Duration <span>(s)</span></label><input id="duration" name="duration" type="number" min="0.1" max="120" step="0.1" inputmode="decimal" required></div>
-        </div>
-        <div class="forcing-fields">
-          <h3>Piston drive <span class="math"><i>F</i>(<i>t</i>) = <i>ky</i><sub>p</sub>(<i>t</i>) = <i>A</i> cos(<i>ωt</i>)</span></h3>
-          <div class="parameter-grid">
-            <div class="field"><label for="amplitude">Amplitude <i>A</i> <span>(N)</span></label><input id="amplitude" name="amplitude" type="number" min="0" max="100" step="0.1" inputmode="decimal" required></div>
-            <div class="field"><label for="forcing-frequency">Frequency <i>ω</i> <span>(rad/s)</span></label><input id="forcing-frequency" name="forcing-frequency" type="number" min="0" max="50" step="0.1" inputmode="decimal" required></div>
-          </div>
-          <p class="force-help">Piston stroke amplitude <i>A/k</i>: <output id="piston-amplitude"></output> m. Set <i>A</i> = 0 for a stationary piston.</p>
-        </div>
-        <button type="submit" class="button primary apply-button">Apply and restart</button>
-        <p id="form-message" class="form-message" role="status">Parameters are up to date.</p>
-        <p id="form-error" class="form-error" role="alert" hidden></p>
-      </form>
-
-      <div class="model-note">
-        <p>Position is measured from equilibrium. Positive values move the mass to the right.</p>
-        <p>Critical damping occurs at <span class="math"><i>γ</i> = 2√(<i>mk</i>)</span>.</p>
-        <dl class="model-facts">
-          <div><dt>Critical damping</dt><dd id="critical-value"></dd></div>
-          <div><dt>Damping ratio <i>ζ</i></dt><dd id="ratio-value"></dd></div>
-          <div><dt>Natural frequency <i>ω</i><sub>0</sub></dt><dd id="frequency-value"></dd></div>
-        </dl>
+      <div class="parameter-grid">
+        <div class="field"><label for="mass">Mass <i>m</i> <span>(kg)</span></label><input id="mass" name="mass" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required></div>
+        <div class="field"><label for="gamma">Damping <i>γ</i> <span>(N·s/m)</span></label><input id="gamma" name="gamma" type="number" min="0" max="100" step="0.1" inputmode="decimal" required></div>
+        <div class="field field-wide"><label for="stiffness">Spring constant <i>k</i> <span>(N/m)</span></label><input id="stiffness" name="stiffness" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required></div>
+        <div class="field"><label for="position">Initial <i>x</i> <span>(m)</span></label><input id="position" name="position" type="number" min="-10" max="10" step="0.1" inputmode="decimal" required></div>
+        <div class="field"><label for="velocity">Initial <i>x</i>′ <span>(m/s)</span></label><input id="velocity" name="velocity" type="number" min="-20" max="20" step="0.1" inputmode="decimal" required></div>
+        <div class="field field-wide"><label for="duration">Duration <span>(s)</span></label><input id="duration" name="duration" type="number" min="0.1" max="120" step="0.1" inputmode="decimal" required></div>
       </div>
-    </aside>
+      <div class="forcing-fields">
+        <h3>Piston drive <span class="math"><i>F</i>(<i>t</i>) = <i>ky</i><sub>p</sub>(<i>t</i>) = <i>A</i> cos(<i>ωt</i>)</span></h3>
+        <div class="parameter-grid">
+          <div class="field"><label for="amplitude">Amplitude <i>A</i> <span>(N)</span></label><input id="amplitude" name="amplitude" type="number" min="0" max="100" step="0.1" inputmode="decimal" required></div>
+          <div class="field"><label for="forcing-frequency">Frequency <i>ω</i> <span>(rad/s)</span></label><input id="forcing-frequency" name="forcing-frequency" type="number" min="0" max="50" step="0.1" inputmode="decimal" required></div>
+        </div>
+        <p class="force-help">Piston stroke amplitude <i>A/k</i>: <output id="piston-amplitude"></output> m. Set <i>A</i> = 0 for a stationary piston.</p>
+      </div>
+      <button type="submit" class="button primary apply-button">Apply and restart</button>
+      <p id="form-message" class="form-message" role="status">Parameters are up to date.</p>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+    </form>
 
-    <div class="simulation-area">
-      <section class="card playback-card" aria-labelledby="playback-title">
-        <div class="playback-heading"><h2 id="playback-title" class="control-heading">Animation controls</h2><span id="regime" class="regime"></span></div>
-        <div class="transport-row">
-          <button id="play" class="button primary" type="button" title="Play or pause (Space)"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M5 3 13 8 5 13Z"/></svg><span id="play-label">Play</span></button>
-          <button id="restart" class="button" type="button" title="Return to the initial state"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.1 5.5A5.3 5.3 0 1 1 3 10M3 2.5v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
-          <div class="speed-control"><label for="speed">Speed</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
-          <output id="time-readout" class="time-readout" for="seek"><i>t</i> = <span id="time-value">0.00</span> <span class="unit">s</span></output>
+    <div class="model-note">
+      <p>Position is measured from equilibrium. Positive values move the mass to the right.</p>
+      <p>Critical damping occurs at <span class="math"><i>γ</i> = 2√(<i>mk</i>)</span>.</p>
+      <dl class="model-facts">
+        <div><dt>Critical damping</dt><dd id="critical-value"></dd></div>
+        <div><dt>Damping ratio <i>ζ</i></dt><dd id="ratio-value"></dd></div>
+        <div><dt>Natural frequency <i>ω</i><sub>0</sub></dt><dd id="frequency-value"></dd></div>
+      </dl>
+    </div>
+  </aside>
+
+  <div class="simulation-area">
+    <section class="card playback-card" aria-labelledby="playback-title">
+      <div class="playback-heading"><h2 id="playback-title" class="control-heading">Animation controls</h2><span id="regime" class="regime"></span></div>
+      <div class="transport-row">
+        <button id="play" class="button primary" type="button" title="Play or pause (Space)"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M5 3 13 8 5 13Z"/></svg><span id="play-label">Play</span></button>
+        <button id="restart" class="button" type="button" title="Return to the initial state"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.1 5.5A5.3 5.3 0 1 1 3 10M3 2.5v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
+        <div class="speed-control"><label for="speed">Speed</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+        <output id="time-readout" class="time-readout" for="seek"><i>t</i> = <span id="time-value">0.00</span> <span class="unit">s</span></output>
+      </div>
+      <div class="timeline-heading"><label for="seek">Scrub through time</label><span id="playback-state" role="status">Ready</span></div>
+      <input id="seek" class="timeline" type="range" min="0" step="0.001" value="0" aria-label="Simulation time" aria-valuetext="0.00 seconds">
+      <div class="timeline-scale" aria-hidden="true"><span>0 s</span><span id="duration-label"></span></div>
+      <div class="display-options">
+        <label class="check"><input id="reveal" type="checkbox">Reveal curve as the spring moves</label>
+        <label class="check"><input id="show-grid" type="checkbox" checked>Show grid</label>
+        <label class="check"><input id="loop" type="checkbox">Loop</label>
+      </div>
+      <div class="current-state">
+        <span><span class="state-symbol"><i>x</i></span><output id="position-readout"></output><span class="unit">m</span></span>
+        <span><span class="state-symbol"><i>x</i>′</span><output id="velocity-readout"></output><span class="unit">m/s</span></span>
+        <span class="force-state" title="Equivalent spring forcing F = k y_p"><span class="state-symbol"><i>F</i></span><output id="force-readout"></output><span class="unit">N</span></span>
+        <span class="piston-state"><span class="state-symbol"><i>y</i><sub>p</sub></span><output id="piston-readout"></output><span class="unit">m</span></span>
+        <p id="regime-description"></p>
+      </div>
+    </section>
+
+    <div class="view-grid">
+      <section class="card visual-card" aria-labelledby="solution-title">
+        <div class="panel-heading"><h2 id="solution-title">Position versus time</h2><span class="legend"><span class="legend-line"></span><i>x</i>(<i>t</i>)</span></div>
+        <div class="plot-wrap" id="plot-wrap">
+          <svg id="solution" viewBox="0 0 600 320" role="img" aria-labelledby="plot-svg-title plot-svg-desc">
+            <title id="plot-svg-title">Position as a function of time</title>
+            <desc id="plot-svg-desc">The blue curve shows the solution. An orange dot and a vertical guide mark the current simulation time. Use the time slider or click the plot to move through time.</desc>
+            <defs><clipPath id="plot-boundary"><rect x="96" y="22" width="484" height="244"/></clipPath><clipPath id="reveal-clip"><rect id="reveal-rect" x="96" y="22" width="484" height="244"/></clipPath></defs>
+            <g id="chart-grid"></g><g id="chart-axes"></g>
+            <g clip-path="url(#plot-boundary)"><g clip-path="url(#reveal-clip)"><path id="solution-path" class="solution-path"/></g><line id="time-guide" class="time-guide" x1="96" x2="96" y1="22" y2="266"/><circle id="tracking-dot" class="tracking-dot" cx="96" cy="70" r="5.5"/></g>
+            <g id="chart-labels"></g>
+            <text class="axis-title" x="338" y="309" text-anchor="middle">Time t (s)</text>
+            <text class="axis-title" transform="translate(18 144) rotate(-90)" text-anchor="middle">Position x (m)</text>
+          </svg>
         </div>
-        <div class="timeline-heading"><label for="seek">Scrub through time</label><span id="playback-state" role="status">Ready</span></div>
-        <input id="seek" class="timeline" type="range" min="0" step="0.001" value="0" aria-label="Simulation time" aria-valuetext="0.00 seconds">
-        <div class="timeline-scale" aria-hidden="true"><span>0 s</span><span id="duration-label"></span></div>
-        <div class="display-options">
-          <label class="check"><input id="reveal" type="checkbox">Reveal curve as the spring moves</label>
-          <label class="check"><input id="show-grid" type="checkbox" checked>Show grid</label>
-          <label class="check"><input id="loop" type="checkbox">Loop</label>
-        </div>
-        <div class="current-state">
-          <span><span class="state-symbol"><i>x</i></span><output id="position-readout"></output><span class="unit">m</span></span>
-          <span><span class="state-symbol"><i>x</i>′</span><output id="velocity-readout"></output><span class="unit">m/s</span></span>
-          <span class="force-state" title="Equivalent spring forcing F = k y_p"><span class="state-symbol"><i>F</i></span><output id="force-readout"></output><span class="unit">N</span></span>
-          <span class="piston-state"><span class="state-symbol"><i>y</i><sub>p</sub></span><output id="piston-readout"></output><span class="unit">m</span></span>
-          <p id="regime-description"></p>
-        </div>
+        <p class="panel-caption"><span class="legend-dot"></span>The dot follows the mass. Click the plot to scrub.</p>
       </section>
 
-      <div class="view-grid">
-        <section class="card visual-card" aria-labelledby="solution-title">
-          <div class="panel-heading"><h2 id="solution-title">Position versus time</h2><span class="legend"><span class="legend-line"></span><i>x</i>(<i>t</i>)</span></div>
-          <div class="plot-wrap" id="plot-wrap">
-            <svg id="solution" viewBox="0 0 600 320" role="img" aria-labelledby="plot-svg-title plot-svg-desc">
-              <title id="plot-svg-title">Position as a function of time</title>
-              <desc id="plot-svg-desc">The blue curve shows the solution. An orange dot and a vertical guide mark the current simulation time. Use the time slider or click the plot to move through time.</desc>
-              <defs><clipPath id="plot-boundary"><rect x="96" y="22" width="484" height="244"/></clipPath><clipPath id="reveal-clip"><rect id="reveal-rect" x="96" y="22" width="484" height="244"/></clipPath></defs>
-              <g id="chart-grid"></g><g id="chart-axes"></g>
-              <g clip-path="url(#plot-boundary)"><g clip-path="url(#reveal-clip)"><path id="solution-path" class="solution-path"/></g><line id="time-guide" class="time-guide" x1="96" x2="96" y1="22" y2="266"/><circle id="tracking-dot" class="tracking-dot" cx="96" cy="70" r="5.5"/></g>
-              <g id="chart-labels"></g>
-              <text class="axis-title" x="338" y="309" text-anchor="middle">Time t (s)</text>
-              <text class="axis-title" transform="translate(18 144) rotate(-90)" text-anchor="middle">Position x (m)</text>
-            </svg>
-          </div>
-          <p class="panel-caption"><span class="legend-dot"></span>The dot follows the mass. Click the plot to scrub.</p>
-        </section>
-
-        <section class="card visual-card" aria-labelledby="spring-title">
-          <div class="panel-heading"><h2 id="spring-title">Spring motion</h2><span class="mini-label">Horizontal motion</span></div>
-          <svg id="spring" viewBox="0 0 600 320" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
-            <title id="spring-svg-title">Animated piston-driven mass–spring system</title>
-            <desc id="spring-svg-desc">A piston moves the left spring attachment, driving a mass that slides left and right. An amber film darkens as the damping ratio increases. The purple indicator shows piston displacement. The dashed line marks the mass's equilibrium position.</desc>
-            <defs>
-              <linearGradient id="mass-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b7a65"/><stop offset="1" stop-color="#245644"/></linearGradient>
-              <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7ded8"/><stop offset="1" stop-color="#f3f5f2"/></linearGradient>
-              <marker id="force-arrowhead" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#8657a6"/></marker>
-            </defs>
-            <text x="370" y="49" class="diagram-label" text-anchor="middle">Equilibrium</text>
-            <line x1="370" x2="370" y1="62" y2="246" class="equilibrium-line"/>
-            <text x="49" y="104" class="diagram-label" text-anchor="middle">Piston</text>
-            <line x1="112" x2="112" y1="106" y2="228" stroke="#c6b49a" stroke-width="1" stroke-dasharray="3 4"/>
-            <rect x="28" y="120" width="42" height="102" rx="3" fill="#d8dfd8" stroke="#8da092" stroke-width="1.5"/>
-            <path d="M34 126V216" stroke="#eef2ed" stroke-width="2"/>
-            <rect id="piston-rod" x="70" y="150" width="65" height="12" rx="2" fill="#b7874e"/>
-            <g id="piston-face" transform="translate(140 0)">
-              <rect x="-5" y="111" width="10" height="111" rx="1" fill="#c89456" stroke="#a8753b" stroke-width="1.2"/>
-              <line x1="4" x2="4" y1="114" y2="219" stroke="#e5bf88" stroke-width="1"/>
-            </g>
-            <rect x="20" y="222" width="541" height="8" rx="3" fill="url(#rail-fill)"/>
-            <line x1="20" x2="561" y1="222" y2="222" stroke="#a7b6ac" stroke-width="1.5"/>
-            <path id="spring-coil" d="" fill="none" stroke="#3a6b59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-            <text x="212" y="126" class="diagram-label math">k</text>
-            <g id="mass-group" transform="translate(370 0)">
-              <ellipse cx="0" cy="222" rx="47" ry="5" fill="#284e3c" opacity="0.08"/>
-              <circle cx="-23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/><circle cx="23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/>
-              <rect x="-38" y="131" width="76" height="76" rx="11" fill="url(#mass-fill)"/>
-              <rect x="-37" y="132" width="74" height="74" rx="10" fill="none" stroke="#194733" stroke-opacity="0.35"/>
-              <path d="M-26 138H24" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
-              <text id="mass-label" x="0" y="177" text-anchor="middle" fill="#fff" class="mass-label">m</text>
-              <circle cx="0" cy="240" r="4.5" class="tracking-dot"/>
-            </g>
-            <rect id="damping-film" x="12" y="107" width="568" height="126" rx="9" fill="#ac641d" opacity="0" pointer-events="none"/>
-            <g id="forcing-visual">
-              <line id="force-connector" x1="140" x2="140" y1="98" y2="111" stroke="#8657a6" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
-              <line id="force-arrow" x1="112" x2="140" y1="94" y2="94" stroke="#8657a6" stroke-width="2" stroke-linecap="round" marker-end="url(#force-arrowhead)"/>
-              <text id="force-symbol" x="126" y="78" text-anchor="middle" class="diagram-label force-symbol">yₚ(t)</text>
-            </g>
-            <g id="displacement-axis"></g>
-            <text x="370" y="309" text-anchor="middle" class="axis-title">Mass displacement x (m)</text>
-          </svg>
-          <p class="panel-caption">The amber film represents a viscous fluid like molasses. It darkens as the damping ratio <i>ζ</i> increases.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> piston displacement <i>y</i><sub>p</sub>(<i>t</i>).</span></p>
-        </section>
-      </div>
-      <p class="page-note">The piston moves as <span class="math"><i>y</i><sub>p</sub>(<i>t</i>) = (<i>A/k</i>) cos(<i>ωt</i>)</span>, giving <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>k</i>(<i>x</i> − <i>y</i><sub>p</sub>) = 0</span>. Both views use the exact solution. Piston and mass motion share the same displacement scale.</p>
+      <section class="card visual-card" aria-labelledby="spring-title">
+        <div class="panel-heading"><h2 id="spring-title">Spring motion</h2><span class="mini-label">Horizontal motion</span></div>
+        <svg id="spring" viewBox="0 0 600 320" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
+          <title id="spring-svg-title">Animated piston-driven mass–spring system</title>
+          <desc id="spring-svg-desc">A piston moves the left spring attachment, driving a mass that slides left and right. An amber film darkens as the damping ratio increases. The purple indicator shows piston displacement. The dashed line marks the mass's equilibrium position.</desc>
+          <defs>
+            <linearGradient id="mass-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b7a65"/><stop offset="1" stop-color="#245644"/></linearGradient>
+            <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7ded8"/><stop offset="1" stop-color="#f3f5f2"/></linearGradient>
+            <marker id="force-arrowhead" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#8657a6"/></marker>
+          </defs>
+          <text x="370" y="49" class="diagram-label" text-anchor="middle">Equilibrium</text>
+          <line x1="370" x2="370" y1="62" y2="246" class="equilibrium-line"/>
+          <text x="49" y="104" class="diagram-label" text-anchor="middle">Piston</text>
+          <line x1="112" x2="112" y1="106" y2="228" stroke="#c6b49a" stroke-width="1" stroke-dasharray="3 4"/>
+          <rect x="28" y="120" width="42" height="102" rx="3" fill="#d8dfd8" stroke="#8da092" stroke-width="1.5"/>
+          <path d="M34 126V216" stroke="#eef2ed" stroke-width="2"/>
+          <rect id="piston-rod" x="70" y="150" width="65" height="12" rx="2" fill="#b7874e"/>
+          <g id="piston-face" transform="translate(140 0)">
+            <rect x="-5" y="111" width="10" height="111" rx="1" fill="#c89456" stroke="#a8753b" stroke-width="1.2"/>
+            <line x1="4" x2="4" y1="114" y2="219" stroke="#e5bf88" stroke-width="1"/>
+          </g>
+          <rect x="20" y="222" width="541" height="8" rx="3" fill="url(#rail-fill)"/>
+          <line x1="20" x2="561" y1="222" y2="222" stroke="#a7b6ac" stroke-width="1.5"/>
+          <path id="spring-coil" d="" fill="none" stroke="#3a6b59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="212" y="126" class="diagram-label math">k</text>
+          <g id="mass-group" transform="translate(370 0)">
+            <ellipse cx="0" cy="222" rx="47" ry="5" fill="#284e3c" opacity="0.08"/>
+            <circle cx="-23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/><circle cx="23" cy="214" r="7" fill="#e5eae5" stroke="#8ea394" stroke-width="1.5"/>
+            <rect x="-38" y="131" width="76" height="76" rx="11" fill="url(#mass-fill)"/>
+            <rect x="-37" y="132" width="74" height="74" rx="10" fill="none" stroke="#194733" stroke-opacity="0.35"/>
+            <path d="M-26 138H24" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
+            <text id="mass-label" x="0" y="177" text-anchor="middle" fill="#fff" class="mass-label">m</text>
+            <circle cx="0" cy="240" r="4.5" class="tracking-dot"/>
+          </g>
+          <rect id="damping-film" x="12" y="107" width="568" height="126" rx="9" fill="#ac641d" opacity="0" pointer-events="none"/>
+          <g id="forcing-visual">
+            <line id="force-connector" x1="140" x2="140" y1="98" y2="111" stroke="#8657a6" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+            <line id="force-arrow" x1="112" x2="140" y1="94" y2="94" stroke="#8657a6" stroke-width="2" stroke-linecap="round" marker-end="url(#force-arrowhead)"/>
+            <text id="force-symbol" x="126" y="78" text-anchor="middle" class="diagram-label force-symbol">yₚ(t)</text>
+          </g>
+          <g id="displacement-axis"></g>
+          <text x="370" y="309" text-anchor="middle" class="axis-title">Mass displacement x (m)</text>
+        </svg>
+        <p class="panel-caption">The amber film represents a viscous fluid like molasses. It darkens as the damping ratio <i>ζ</i> increases.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> piston displacement <i>y</i><sub>p</sub>(<i>t</i>).</span></p>
+      </section>
     </div>
-  </main>
-  <noscript><p class="noscript-message">Enable JavaScript to use the simulator.</p></noscript>
-</body>
-</html>
+    <p class="page-note">The piston moves as <span class="math"><i>y</i><sub>p</sub>(<i>t</i>) = (<i>A/k</i>) cos(<i>ωt</i>)</span>, giving <span class="math"><i>mx</i>″ + <i>γx</i>′ + <i>k</i>(<i>x</i> − <i>y</i><sub>p</sub>) = 0</span>. Both views use the exact solution. Piston and mass motion share the same displacement scale.</p>
+  </div>
+</main>
+<noscript><p class="noscript-message">Enable JavaScript to use the simulator.</p></noscript>
+<script type="module" src="./app.mjs?v=presets-1"></script>

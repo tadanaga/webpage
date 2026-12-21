@@ -6,7 +6,7 @@ permalink: /timeline/
 author_profile: true
 ---
 
-<p class="tools-back"><a href="{{ '/tools/' | relative_url }}">← All tools</a></p>
+<p class="tools-back"><a href="{{ '/exploration/' | relative_url }}">← All explorations</a></p>
 
 Mathematical ideas have histories, and the names attached to theorems and algorithms belonged to real people. This growing timeline collects some of the mathematicians whose work appears in calculus, differential equations, and numerical computing.
 

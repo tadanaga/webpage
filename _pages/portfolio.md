@@ -96,3 +96,7 @@ The dissertation develops finite element domain decomposition methods for Helmho
 - [Publications]({{ '/publications/' | relative_url }})
 - [Curriculum vitae (PDF)]({{ '/files/takahashi_cv.pdf' | relative_url }})
 - [GitHub](https://github.com/tadanaga)
+
+## Exploration
+
+For mathematical curiosities, experiments, and side projects, visit [Exploration]({{ '/exploration/' | relative_url }}).

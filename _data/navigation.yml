@@ -19,8 +19,6 @@ main:
   - title: "Tools"
     url: /tools/
     children:
-      - title: "Mathematicians Timeline"
-        url: /timeline/
       - title: "Scalar ODE Explorer"
         url: /tools/scalar-ode/
       - title: "Spring Oscillation Simulator"

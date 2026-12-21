@@ -148,7 +148,7 @@ function updateModelInfo() {
 
 // Position versus time ------------------------------------------------------
 
-// Coordinates are in the 600 × 320 SVG viewBox used by both panels.
+// Coordinates are in the 600 × 368 SVG viewBox used by both panels.
 const chart = { left: 96, top: 22, width: 484, height: 244 };
 let yLimit;
 
@@ -234,7 +234,7 @@ function drawGrid(positionStep) {
     grid.append(svg('line', { x1: x, x2: x, y1: top, y2: bottom, class: 'grid-line' }));
     axes.append(svg('line', { x1: x, x2: x, y1: bottom, y2: bottom + 5, class: 'axis-line' }));
     labels.append(svg('text', {
-      x, y: bottom + 23, 'text-anchor': 'middle', class: 'tick-label',
+      x, y: bottom + 32, 'text-anchor': 'middle', class: 'tick-label',
     }, compact(t)));
   }
 
@@ -273,14 +273,14 @@ function drawDisplacementAxis(maxPosition) {
   axis.replaceChildren(svg('line', {
     x1: diagram.equilibrium - diagram.travel,
     x2: diagram.equilibrium + diagram.travel,
-    y1: 254, y2: 254, stroke: '#d3dcd1', 'stroke-width': 1,
+    y1: 254, y2: 254, class: 'axis-line',
   }));
 
   for (const sign of [-1, 0, 1]) {
     const x = diagram.equilibrium + sign * diagram.travel;
     axis.append(
-      svg('line', { x1: x, x2: x, y1: 249, y2: 259, stroke: '#aebdaf', 'stroke-width': 1 }),
-      svg('text', { x, y: 281, 'text-anchor': 'middle', class: 'tick-label' },
+      svg('line', { x1: x, x2: x, y1: 249, y2: 259, class: 'axis-line' }),
+      svg('text', { x, y: 291, 'text-anchor': 'middle', class: 'tick-label' },
         compact(sign * animationExtent)),
     );
   }
@@ -478,6 +478,19 @@ const figureSizer = new ResizeObserver(entries => {
     const width = entry.contentRect.width;
     if (width <= 0) continue;
     const style = entry.target.style;
+    // Convert screen pixels to viewBox units, leaving room on narrow phones.
+    const units = Math.min(2, 600 / width);
+    const f = figureStyle;
+    style.setProperty('--tick-font', f.tickFontSize * units + 'px ' + f.tickFontFamily);
+    style.setProperty('--axis-font', f.axisFontStyle + ' ' + f.axisFontSize * units + 'px ' + f.axisFontFamily);
+    style.setProperty('--tick-color', f.tickColor);
+    style.setProperty('--axis-color', f.axisColor);
+    style.setProperty('--grid-color', f.gridColor);
+    style.setProperty('--grid-width', f.gridLineWidth * units);
+    style.setProperty('--axis-line-color', f.axisLineColor);
+    style.setProperty('--axis-width', f.axisLineWidth * units);
+
+    // The apparatus annotations are separate from the coordinate axes.
     style.setProperty('--svg-label-size', `${Math.max(16, 13 * 600 / width)}px`);
     style.setProperty('--svg-axis-size', `${Math.max(18, 14 * 600 / width)}px`);
   }

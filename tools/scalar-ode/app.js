@@ -114,23 +114,22 @@ function drawAxes() {
   const dt = tickStep(b - a);
   const dx = tickStep(d - c);
   const bottom = top + (d - c) * scale;
-  ctx.font = '11px system-ui';
-  ctx.fillStyle = '#62776a';
+  const labels = plotLabels(ctx);
 
   for (let i = Math.ceil(a / dt); i <= Math.floor(b / dt + 1e-9); i++) {
     const t = i * dt;
-    if (ToolUI.grid()) line([t, c], [t, d], '#edf0ea');
-    ctx.fillText(Number(t.toPrecision(4)), pixel([t, c])[0] - 7, bottom + 18);
+    if (ToolUI.grid()) line([t, c], [t, d], figureStyle.gridColor, figureStyle.gridLineWidth);
+    labels.x(Number(t.toPrecision(4)), pixel([t, c])[0], bottom);
   }
   for (let i = Math.ceil(c / dx); i <= Math.floor(d / dx + 1e-9); i++) {
     const x = i * dx;
-    if (ToolUI.grid()) line([a, x], [b, x], '#edf0ea');
-    ctx.fillText(Number(x.toPrecision(4)), left - 35, pixel([a, x])[1] + 4);
+    if (ToolUI.grid()) line([a, x], [b, x], figureStyle.gridColor, figureStyle.gridLineWidth);
+    labels.y(Number(x.toPrecision(4)), left, pixel([a, x])[1]);
   }
-  if (a <= 0 && b >= 0) line([0, c], [0, d], '#9cafaa');
-  if (c <= 0 && d >= 0) line([a, 0], [b, 0], '#9cafaa');
-  ctx.fillText('t', left + (b - a) * scale + 14, bottom);
-  ctx.fillText('x', left - 10, top - 10);
+  if (a <= 0 && b >= 0) line([0, c], [0, d], figureStyle.axisLineColor, figureStyle.axisLineWidth);
+  if (c <= 0 && d >= 0) line([a, 0], [b, 0], figureStyle.axisLineColor, figureStyle.axisLineWidth);
+  labels.title('t', left + (b - a) * scale + 14, bottom);
+  labels.title('x', left, top / 2);
 }
 
 // Direction field and solution curves -------------------------------------
@@ -218,9 +217,7 @@ function draw() {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
   // Equal scales keep the visible slopes consistent with x′ = f(x,t).
-  const scale = Math.min((width - 85) / (b - a), (height - 65) / (d - c));
-  const left = (width - scale * (b - a)) / 2;
-  const top = (height - scale * (d - c)) / 2;
+  const { left, top, scale } = plotFrame(width, height, [a, b, c, d]);
   view = { scale, left, top };
   scene = {
     filename: 'scalar-ode',

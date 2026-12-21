@@ -128,19 +128,17 @@ function surface(id) {
 function chart(id, bounds, xLabel, yLabel, pi = false) {
   const { ctx, W, H } = surface(id);
   const [a, b, c, d] = bounds;
-  const left = 48, top = 20, w = W - 65, h = H - 60;
+  const { left, top, w, h } = plotFrame(W, H - figureStyle.axisFontSize - 6, bounds, false);
   const p = (x, y) => [left + (x - a) / (b - a) * w, top + (d - y) / (d - c) * h];
 
-  ctx.font = '11px system-ui';
-  ctx.fillStyle = '#62776a';
+  const labels = plotLabels(ctx);
 
-  function line(x, y, X, Y, color) {
-    if (!ToolUI.grid() && color === '#edf0ea') return;
+  function line(x, y, X, Y, color, width) {
     ctx.beginPath();
     ctx.moveTo(...p(x, y));
     ctx.lineTo(...p(X, Y));
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = width;
     ctx.stroke();
   }
 
@@ -154,24 +152,24 @@ function chart(id, bounds, xLabel, yLabel, pi = false) {
   const dy = nice((d - c) / 6);
 
   for (let x = Math.ceil(a / dx) * dx; x <= b + 1e-9; x += dx) {
-    line(x, c, x, d, '#edf0ea');
+    if (ToolUI.grid()) line(x, c, x, d, figureStyle.gridColor, figureStyle.gridLineWidth);
     const n = Math.round(x / Math.PI);
-    ctx.fillText(
+    labels.x(
       pi ? (n === 0 ? '0' : n === 1 ? 'π' : n === -1 ? '−π' : n + 'π') : Number(x.toPrecision(3)),
-      p(x, c)[0] - 8,
-      top + h + 17
+      p(x, c)[0],
+      top + h
     );
   }
 
   for (let y = Math.ceil(c / dy) * dy; y <= d + 1e-9; y += dy) {
-    line(a, y, b, y, '#edf0ea');
-    ctx.fillText(Number(y.toPrecision(3)), 3, p(a, y)[1] + 4);
+    if (ToolUI.grid()) line(a, y, b, y, figureStyle.gridColor, figureStyle.gridLineWidth);
+    labels.y(Number(y.toPrecision(3)), left, p(a, y)[1]);
   }
 
-  if (c <= 0 && d >= 0) line(a, 0, b, 0, '#9cafaa');
-  if (a <= 0 && b >= 0) line(0, c, 0, d, '#9cafaa');
-  ctx.fillText(xLabel, left + w - 24, H - 4);
-  ctx.fillText(yLabel, 5, 12);
+  if (c <= 0 && d >= 0) line(a, 0, b, 0, figureStyle.axisLineColor, figureStyle.axisLineWidth);
+  if (a <= 0 && b >= 0) line(0, c, 0, d, figureStyle.axisLineColor, figureStyle.axisLineWidth);
+  labels.title(xLabel, W - 4, H - figureStyle.axisFontSize / 2 - 3, 'right');
+  labels.title(yLabel, 4, top / 2, 'left');
 
   ctx.save();
   ctx.beginPath();
@@ -386,8 +384,6 @@ function drawPendulum(theta) {
   ctx.beginPath();
   ctx.arc(cx, cy, 4, 0, 2 * Math.PI);
   ctx.fill();
-
-  ctx.font = '12px system-ui';
 }
 
 /* ------------------------------------------------------------------ *

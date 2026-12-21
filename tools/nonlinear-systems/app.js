@@ -174,9 +174,7 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   // Pixels per unit, and the top-left corner of the plot area
-  const s = Math.min((W - 85) / (b - a), (H - 65) / (d - c));
-  const left = (W - s * (b - a)) / 2;
-  const top = (H - s * (d - c)) / 2;
+  const { left, top, scale: s } = plotFrame(W, H, [a, b, c, d]);
   view = { s, left, top, a, b, c, d };
 
   scene = {
@@ -195,7 +193,6 @@ function draw() {
   const inside = v => finite(v) && v[0] >= a && v[0] <= b && v[1] >= c && v[1] <= d;
 
   function line(u, v, color, width = 1) {
-    if (!ToolUI.grid() && ['#edf0ea', '#e9eee8'].includes(color)) return;
     ctx.beginPath();
     ctx.moveTo(...p(...u));
     ctx.lineTo(...p(...v));
@@ -234,8 +231,7 @@ function draw() {
     return [1, 2, 5, 10].find(n => n * k >= z) * k;
   };
 
-  ctx.font = '11px system-ui';
-  ctx.fillStyle = '#62776a';
+  const labels = plotLabels(ctx);
 
   const dx = byId('piticks').checked
     ? Math.PI * Math.max(1, Math.ceil((b - a) / (12 * Math.PI)))
@@ -243,23 +239,23 @@ function draw() {
   const dy = nice(d - c);
 
   for (let x = Math.ceil(a / dx) * dx; x <= b + 1e-8; x += dx) {
-    line([x, c], [x, d], '#e9eee8');
+    if (ToolUI.grid()) line([x, c], [x, d], figureStyle.gridColor, figureStyle.gridLineWidth);
     const n = Math.round(x / Math.PI);
     const label = byId('piticks').checked
       ? (n === 0 ? '0' : n === 1 ? 'π' : n === -1 ? '−π' : n + 'π')
       : Number(x.toPrecision(4));
-    ctx.fillText(label, p(x, c)[0] - 7, top + (d - c) * s + 18);
+    labels.x(label, p(x, c)[0], top + (d - c) * s);
   }
 
   for (let y = Math.ceil(c / dy) * dy; y <= d + 1e-8; y += dy) {
-    line([a, y], [b, y], '#e9eee8');
-    ctx.fillText(Number(y.toPrecision(4)), left - 32, p(a, y)[1] + 4);
+    if (ToolUI.grid()) line([a, y], [b, y], figureStyle.gridColor, figureStyle.gridLineWidth);
+    labels.y(Number(y.toPrecision(4)), left, p(a, y)[1]);
   }
 
-  if (a <= 0 && b >= 0) line([0, c], [0, d], '#9aae9f');
-  if (c <= 0 && d >= 0) line([a, 0], [b, 0], '#9aae9f');
-  ctx.fillText('x', left + (b - a) * s + 15, top + (d - c) * s);
-  ctx.fillText('y', left - 12, top - 10);
+  if (a <= 0 && b >= 0) line([0, c], [0, d], figureStyle.axisLineColor, figureStyle.axisLineWidth);
+  if (c <= 0 && d >= 0) line([a, 0], [b, 0], figureStyle.axisLineColor, figureStyle.axisLineWidth);
+  labels.title('x', left + (b - a) * s + 15, top + (d - c) * s);
+  labels.title('y', left, top / 2);
 
   // Everything below is clipped to the plot area
   ctx.save();

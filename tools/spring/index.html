@@ -85,15 +85,15 @@ tool_styles:
       <section class="card visual-card" aria-labelledby="solution-title">
         <div class="panel-heading"><h2 id="solution-title">Position versus time</h2><span class="legend"><span class="legend-line"></span><i>x</i>(<i>t</i>)</span></div>
         <div class="plot-wrap" id="plot-wrap">
-          <svg id="solution" viewBox="0 0 600 320" role="img" aria-labelledby="plot-svg-title plot-svg-desc">
+          <svg id="solution" viewBox="0 0 600 368" role="img" aria-labelledby="plot-svg-title plot-svg-desc">
             <title id="plot-svg-title">Position as a function of time</title>
             <desc id="plot-svg-desc">The blue curve shows the solution. An orange dot and a vertical guide mark the current simulation time. Use the time slider or click the plot to move through time.</desc>
             <defs><clipPath id="plot-boundary"><rect x="96" y="22" width="484" height="244"/></clipPath><clipPath id="reveal-clip"><rect id="reveal-rect" x="96" y="22" width="484" height="244"/></clipPath></defs>
             <g id="chart-grid"></g><g id="chart-axes"></g>
             <g clip-path="url(#plot-boundary)"><g clip-path="url(#reveal-clip)"><path id="solution-path" class="solution-path"/></g><line id="time-guide" class="time-guide" x1="96" x2="96" y1="22" y2="266"/><circle id="tracking-dot" class="tracking-dot" cx="96" cy="70" r="5.5"/></g>
             <g id="chart-labels"></g>
-            <text class="axis-title" x="338" y="309" text-anchor="middle">Time t (s)</text>
-            <text class="axis-title" transform="translate(18 144) rotate(-90)" text-anchor="middle">Position x (m)</text>
+            <text class="axis-title" x="338" y="347" text-anchor="middle">Time t (s)</text>
+            <text class="axis-title" transform="translate(23 144) rotate(-90)" text-anchor="middle">Position x (m)</text>
           </svg>
         </div>
         <p class="panel-caption"><span class="legend-dot"></span>The dot follows the mass. Click the plot to scrub.</p>
@@ -101,7 +101,7 @@ tool_styles:
 
       <section class="card visual-card" aria-labelledby="spring-title">
         <div class="panel-heading"><h2 id="spring-title">Spring motion</h2><span class="mini-label">Horizontal motion</span></div>
-        <svg id="spring" viewBox="0 0 600 320" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
+        <svg id="spring" viewBox="0 0 600 368" role="img" aria-labelledby="spring-svg-title spring-svg-desc">
           <title id="spring-svg-title">Animated piston-driven mass–spring system</title>
           <desc id="spring-svg-desc">A piston moves the left spring attachment, driving a mass that slides left and right. An amber film darkens as the damping ratio increases. The purple indicator shows piston displacement. The dashed line marks the mass's equilibrium position.</desc>
           <defs>
@@ -140,7 +140,7 @@ tool_styles:
             <text id="force-symbol" x="126" y="78" text-anchor="middle" class="diagram-label force-symbol">yₚ(t)</text>
           </g>
           <g id="displacement-axis"></g>
-          <text x="370" y="309" text-anchor="middle" class="axis-title">Mass displacement x (m)</text>
+          <text x="370" y="347" text-anchor="middle" class="axis-title">Mass displacement x (m)</text>
         </svg>
         <p class="panel-caption">The amber film represents a viscous fluid like molasses. It darkens as the damping ratio <i>ζ</i> increases.<span id="force-caption"> <span class="force-legend">Purple arrow:</span> piston displacement <i>y</i><sub>p</sub>(<i>t</i>).</span></p>
       </section>
@@ -149,5 +149,6 @@ tool_styles:
   </div>
 </main>
 <noscript><p class="noscript-message">Enable JavaScript to use the simulator.</p></noscript>
+<script src="../shared/figure-style.js"></script>
 <script src="../shared/ui.js"></script>
-<script type="module" src="./app.mjs?v=controls-1"></script>
+<script type="module" src="./app.mjs?v=figures-1"></script>

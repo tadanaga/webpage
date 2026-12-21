@@ -127,7 +127,7 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
 
   // Pixels per unit, and the pixel position of the origin
-  const s = (Math.min(W, H) - 56) / (2 * L);
+  const s = (Math.min(W, H) - 2 * (figureStyle.axisFontSize + 14)) / (2 * L);
   const cx = W / 2;
   const cy = H / 2;
   box = { s, cx, cy, L };
@@ -147,7 +147,6 @@ function draw() {
   const p = (x, y) => [cx + x * s, cy - y * s];
 
   function line(x, y, X, Y, color, width = 1) {
-    if (!ToolUI.grid() && ['#edf0ea', '#e9eee8'].includes(color)) return;
     ctx.beginPath();
     ctx.moveTo(...p(x, y));
     ctx.lineTo(...p(X, Y));
@@ -182,27 +181,24 @@ function draw() {
   }
 
   // ---- Grid, axes, and labels ----
-  ctx.font = '11px system-ui';
-  ctx.fillStyle = '#819187';
+  const labels = plotLabels(ctx);
   const target = 2 * L / 8;
   const tickBase = 10 ** Math.floor(Math.log10(target));
   const tickStep = [1, 2, 5, 10].find(n => n * tickBase >= target) * tickBase;
   for (let tick = Math.ceil(-L / tickStep); tick <= Math.floor(L / tickStep + 1e-9); tick++) {
     const j = Number((tick * tickStep).toPrecision(6));
-    line(j, -L, j, L, '#edf0ea');
-    line(-L, j, L, j, '#edf0ea');
+    if (ToolUI.grid()) line(j, -L, j, L, figureStyle.gridColor, figureStyle.gridLineWidth);
+    if (ToolUI.grid()) line(-L, j, L, j, figureStyle.gridColor, figureStyle.gridLineWidth);
     if (j) {
-      ctx.fillText(j, cx + j * s - 4, cy + 16);
-      ctx.fillText(j, cx + 7, cy - j * s + 4);
+      labels.x(j, cx + j * s, cy);
+      labels.y(j, cx, cy - j * s);
     }
   }
-  line(-L, 0, L, 0, '#a5b5a9');
-  line(0, -L, 0, L, '#a5b5a9');
+  line(-L, 0, L, 0, figureStyle.axisLineColor, figureStyle.axisLineWidth);
+  line(0, -L, 0, L, figureStyle.axisLineColor, figureStyle.axisLineWidth);
 
-  ctx.fillStyle = '#38574a';
-  ctx.font = 'italic 16px Georgia';
-  ctx.fillText('x', cx + L * s + 12, cy + 5);
-  ctx.fillText('y', cx + 8, cy - L * s - 12);
+  labels.title('x', cx + L * s + 16, cy);
+  labels.title('y', cx, cy - L * s - 16);
 
   // ---- Classification and eigenvalue readout ----
   const meta = info(A);

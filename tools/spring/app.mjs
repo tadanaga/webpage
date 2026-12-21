@@ -1,6 +1,7 @@
 // Edit the classroom examples in presets.mjs. The ODE solver lives in physics.mjs.
 // This file connects the form, position plot, spring drawing, and playback controls.
-import { defaultPresetId, presets } from './presets.mjs';
+import * as examples from './presets.mjs';
+import { setupPresets } from '../shared/preset-menu.mjs?v=controls-1';
 import { createOscillator } from './physics.mjs?v=forcing-1';
 
 const byId = id => document.getElementById(id);
@@ -30,34 +31,9 @@ const fields = [
   { key: 'duration', input: byId('duration'), label: 'Duration' },
 ];
 
-function setupPresets() {
-  // Keep the disabled "Custom parameters" option last.
-  const custom = menu.querySelector('option[value="custom"]');
-  for (const preset of presets) {
-    menu.insertBefore(new Option(preset.label, preset.id), custom);
-  }
-
-  menu.addEventListener('change', () => {
-    const selected = presets.find(preset => preset.id === menu.value);
-    if (selected) loadPreset(selected);
-  });
-
-  // Removing the old default should still leave a working example.
-  const initial = presets.find(preset => preset.id === defaultPresetId) ?? presets[0];
-  loadPreset(initial);
-}
-
-function loadPreset(preset) {
-  menu.value = preset.id;
-  byId('preset-description').textContent = preset.description;
-  for (const { key, input } of fields) {
-    input.value = preset[key];
-  }
-  applyForm();
-}
-
 function markCustom() {
   menu.value = 'custom';
+  byId('preset-description').hidden = false;
   byId('preset-description').textContent =
     'Your own spring parameters, initial conditions, and external force.';
   byId('form-message').textContent = 'Changes ready. Apply to restart.';
@@ -509,4 +485,5 @@ const figureSizer = new ResizeObserver(entries => {
 figureSizer.observe(byId('solution'));
 figureSizer.observe(byId('spring'));
 
-setupPresets();
+const inputs = Object.fromEntries(fields.map(({ key, input }) => [key, input]));
+setupPresets(examples, applyForm, inputs);
